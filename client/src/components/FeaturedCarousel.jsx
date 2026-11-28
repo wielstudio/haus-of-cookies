@@ -159,7 +159,7 @@ export default function FeaturedCarousel() {
       id="destacadas"
       className="carousel-section"
       aria-roledescription="carrusel"
-      aria-label="Cookies destacadas"
+      aria-label="Cookies"
       onMouseEnter={() => {
         pausedRef.current = true;
       }}
@@ -177,8 +177,8 @@ export default function FeaturedCarousel() {
       <div className="container">
         <div className="carousel-header reveal reveal-up">
           <div>
-            <span className="eyebrow">Recién salidas del horno</span>
-            <h2 className="section-title">Cookies Destacadas</h2>
+            <span className="eyebrow eyebrow--lower">Recién salidas del horno</span>
+            <h2 className="section-title">Cookies</h2>
           </div>
 
           <div className="carousel-controls">
@@ -263,11 +263,12 @@ export default function FeaturedCarousel() {
                       rel="noopener noreferrer"
                       tabIndex={isClone ? -1 : undefined}
                       className="cookie-cta"
+                      aria-label={`Pedir ${cookie.name} por WhatsApp`}
                       onClick={(e) => {
                         if (dragRef.current.moved) e.preventDefault();
                       }}
                     >
-                      Pedí tus Cookies →
+                      Pedir →
                     </a>
                   </div>
                 </div>

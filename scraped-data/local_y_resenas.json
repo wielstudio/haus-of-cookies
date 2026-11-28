@@ -1,0 +1,116 @@
+{
+  "capturado_en": "2026-11-28T16:03:00-03:00",
+  "local_fisico": {
+    "tiene_local_fisico": true,
+    "nombre": "Haus of Cookies",
+    "categoria": "Tienda de galletas",
+    "direccion": "Sánchez de Bustamante 511, C1173ABI, Ciudad Autónoma de Buenos Aires, Argentina",
+    "barrio_zona": "Almagro / Abasto, CABA",
+    "modalidad": ["Para llevar (takeaway)", "Delivery"],
+    "telefono": "+54 11 3051-5801",
+    "sitio_web": "https://hausofcookies.com.ar",
+    "coordenadas": {
+      "lat": -34.6038695,
+      "lng": -58.4143271
+    },
+    "google_maps_url": "https://www.google.com/maps/place/Haus+of+Cookies/@-34.6038695,-58.4143271,17z/data=!3m1!4b1!4m6!3m5!1s0x95bccb30da4a5bb5:0x52cee852e39c67c6!8m2!3d-34.6038695!4d-58.4143271!16s%2Fg%2F11x7nc6cmg",
+    "horarios": {
+      "lunes": "13:00 a 20:00",
+      "martes": "13:00 a 20:00",
+      "miercoles": "Cerrado",
+      "jueves": "13:00 a 20:00",
+      "viernes": "13:00 a 20:00",
+      "sabado": "13:00 a 20:00",
+      "domingo": "13:00 a 20:00"
+    }
+  },
+  "plataformas": {
+    "google_maps": {
+      "estado": "ok",
+      "puntaje_promedio": 4.8,
+      "escala": 5,
+      "cantidad_resenas": 84,
+      "resenas_positivas": [
+        {
+          "autor": "Mónica Brunacci",
+          "estrellas": 5,
+          "fecha": "Hace un mes",
+          "texto": "Muy ricas! Me sorprendieron totalmente , son grandes e incluso frías estaban bien, el precio es el promedio para este tipo de productos. Probé la de nutella y la lemon pie."
+        },
+        {
+          "autor": "Lu",
+          "estrellas": 5,
+          "fecha": "Hace 5 meses",
+          "texto": "Pedimos dos sabores para probarlas, ya que nunca las habíamos probado.. primero que llegaron calentitas, el sabor realmente increíble, suaves por dentro y crocantes por fuera y en la base, de tamaño también perfectas, el chocolate se nota que es de calidad, y tienen el sabor de una verdadera cookie. La de pistacho mi favorita, muy rica combinación, volveríamos a pedir❤️❤️"
+        },
+        {
+          "autor": "Greta Maddonni",
+          "estrellas": 5,
+          "fecha": "4 semanas atrás",
+          "texto": "Pedimos por la app, kinder, oreo, dubai, lemon pie & pistacho. Todas estaban muy ricas. En lo personal me gustaron más oreo, kinder, pistacho y limon. La dubai es bien bien chocolatosa, para el que le guste ese tipo a tener en cuenta. Un hallazgo la de limon, nunca había probado y me pareció el punto justo para cortar tanto dulce. El tamaño/peso de las galletas me pareció muy bien, en una juntada las partis en 4tos y rinden además que te permite probar varias. Recomiendo las prueben, se nota que los materiales que usan son de calidad y que las hacen con mucho amor, que se transmite incluso en la presentación. Que les vaya súper bien 🫶🏼✨🤍"
+        },
+        {
+          "autor": "Candela Torres",
+          "estrellas": 5,
+          "fecha": "Hace 6 meses",
+          "texto": "Pedí por la aplicación y la verdad que muy ricas, excepto la Kínder que me decepcionó un poco, compré la de kínder, limón y ferrero. La de limón vale la pena por el precio, porción adecuada aunque la masa de la galleta está bien, no es la mejor, el relleno es muy rico. La de ferrero muy rica, tiene sabor a ferrero con relleno de chocolate, llena mucho."
+        },
+        {
+          "autor": "Constanza Acosta",
+          "estrellas": 4,
+          "fecha": "Hace 3 meses",
+          "texto": "Con ansias de probar las galletas mi cariño se la lleva la de Chocotorta! Muy ricas pero muuuuy empalagosas, el café no lo sentí con mucho sabor pero la chocotorta exquisita"
+        }
+      ],
+      "citas_destacadas_google": [
+        "Riquísimas, compré la de nutella y es una bomba deliciosa",
+        "Amo sus galletas son increíbles y muy buena atención!"
+      ]
+    },
+    "rappi": {
+      "estado": "ok_solo_puntaje",
+      "url": "https://www.rappi.com.ar/restaurantes/241186-haus-of-cookies",
+      "puntaje_promedio": 4.9,
+      "escala": 5,
+      "cantidad_resenas": 353,
+      "resenas_positivas": [],
+      "nota": "La web pública de Rappi muestra el puntaje promedio (4.9) y total de calificaciones (353), pero no expone comentarios individuales de texto."
+    },
+    "mercadopago": {
+      "estado": "sin_resenas_publicas",
+      "url": "https://www.mercadopago.com.ar/menu/67015897",
+      "puntaje_promedio": null,
+      "escala": 5,
+      "cantidad_resenas": 0,
+      "resenas_positivas": [],
+      "nota": "El menú público de Mercado Pago devuelve rating vacío ({}) y no muestra reseñas ni puntaje para este local."
+    },
+    "pedidosya": {
+      "estado": "ok_manual",
+      "url": "https://www.pedidosya.com.ar/restaurantes/buenos-aires/haus-of-cookies-1cc53057-b5c6-4def-979a-f0e0062d0ae2-menu",
+      "puntaje_promedio": 4.8,
+      "escala": 5,
+      "cantidad_resenas": 104,
+      "resenas_positivas": [
+        {
+          "autor": "ilayda",
+          "estrellas": 5,
+          "fecha": "22 de sep",
+          "texto": "La galleta también es de chocolate, gruesa pero muy deliciosa, un postre diferente, me encantó."
+        },
+        {
+          "autor": "Ariamny",
+          "estrellas": 5,
+          "fecha": "13 de sep",
+          "texto": "Me pedí la cookie de Nutella y estaba 1000/10. Aparte la presentación súper cute. Repetiría!"
+        },
+        {
+          "autor": "Zoe",
+          "estrellas": 5,
+          "fecha": "28 de ago",
+          "texto": "Riquísimas de primera calidad"
+        }
+      ]
+    }
+  }
+}

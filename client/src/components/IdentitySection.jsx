@@ -1,4 +1,5 @@
-import { LINKS } from '../data/hausData';
+import { LINKS, MOCK_LINKS } from '../data/hausData';
+import { InstagramIcon, TikTokIcon, WhatsAppIcon } from './Icons';
 import { BakedDailyBadgeSvg, SparkleStarSvg } from './BrandDecor';
 
 export default function IdentitySection() {
@@ -15,7 +16,7 @@ export default function IdentitySection() {
           </h2>
           <p className="identity-lead">
             Elegí tus favoritas del catálogo, pedilas calentitas o pasá a retirarlas.
-            También podés pedir por WhatsApp o encontrarnos en PedidosYa.
+            También podés pedir por WhatsApp, PedidosYa o Mercado Pago.
           </p>
 
           <div className="identity-channels">
@@ -24,25 +25,49 @@ export default function IdentitySection() {
               target="_blank"
               rel="noopener noreferrer"
               className="channel-pill"
+              aria-label="WhatsApp"
+              title="WhatsApp"
             >
-              WhatsApp
+              <WhatsAppIcon size={28} />
             </a>
             <a
               href={LINKS.pedidosYa}
               target="_blank"
               rel="noopener noreferrer"
               className="channel-pill"
+              aria-label="PedidosYa"
+              title="PedidosYa"
             >
-              <img src="/images/icon-pedidosya.png" alt="" />
-              PedidosYa
+              <span className="mono-icon" style={{ '--mono-src': 'url(/icons/pedidosya.svg)' }} aria-hidden="true" />
+            </a>
+            <a
+              href={LINKS.mercadoPago}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="channel-pill"
+              aria-label="Mercado Pago"
+              title="Mercado Pago"
+            >
+              <span className="mono-icon" style={{ '--mono-src': 'url(/icons/mercadopago.svg)' }} aria-hidden="true" />
             </a>
             <a
               href={LINKS.instagram}
               target="_blank"
               rel="noopener noreferrer"
               className="channel-pill"
+              aria-label="Instagram @hausofcookies.ar"
+              title="@hausofcookies.ar"
             >
-              @hausofcookies.ar
+              <InstagramIcon size={28} />
+            </a>
+            <a
+              href={MOCK_LINKS.tiktok}
+              onClick={(e) => e.preventDefault()}
+              className="channel-pill"
+              aria-label="TikTok (próximamente)"
+              title="TikTok (próximamente)"
+            >
+              <TikTokIcon size={28} />
             </a>
           </div>
         </div>

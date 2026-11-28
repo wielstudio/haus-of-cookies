@@ -1,13 +1,16 @@
 export const LINKS = {
-  home: '#inicio',
-  menu: '#nuestras-cookies',
-  recalenta: '#recalenta',
-  faq: '#preguntas-frecuentes',
-  location: '#ubicacion',
+  home: '/',
+  menu: '/menu',
+  promos: '/menu?cat=promos',
+  recalenta: '/recalenta',
+  faq: '/#preguntas-frecuentes',
+  location: '/#ubicacion',
   whatsapp: 'https://www.whatsapp.com/catalog/5491130515801/?app_absent=0',
   instagram: 'https://www.instagram.com/hausofcookies.ar?cnvx=MXAxZ3VwejE1eDYzdg==',
   pedidosYa:
-    'https://www.pedidosya.com.ar/restaurantes/buenos-aires/haus-of-cookies-1cc53057-b5c6-4def-979a-f0e0062d0ae2-menu?origin=shop_list',
+    'https://www.pedidosya.com.ar/restaurantes/buenos-aires/haus-of-cookies-1cc53057-b5c6-4def-979a-f0e0062d0ae2-menu',
+  mercadoPago: 'https://www.mercadopago.com.ar/menu/67015897',
+  rappi: 'https://www.rappi.com.ar/', // TODO: reemplazar por la URL de la tienda de Haus of Cookies en Rappi
   menuPdf: 'https://drive.google.com/file/d/1o7TB-t94pv3SiwBsGMQl-BEuNePmXMKh/preview',
   menuWeb: 'https://www.hausofcookies.com.ar/men%C3%BA',
   mapEmbed:
@@ -15,13 +18,62 @@ export const LINKS = {
   mapDirect: 'https://maps.google.com/?q=-34.603869,-58.414327',
 };
 
+/* Fotos que rotan en el fondo del hero (cada HERO_INTERVAL_MS) */
+export const HERO_INTERVAL_MS = 2000;
+export const HERO_IMAGES = [
+  '/images/hero-cookies.jpg',
+  '/images/hero/chocolate-drizzle.jpg',
+  '/images/plate-cookies.jpg',
+  '/images/hero/choco-dubai-plato.jpg',
+  '/images/cookie-red-velvet.jpg',
+  '/images/hero/brookie-corte.jpg',
+  '/images/hero/mesa-plato.jpg',
+  '/images/cookie-nutella.jpg',
+  '/images/hero/cookie-plato-rosa.jpg',
+  '/images/hero/vitrina.jpg',
+];
+
+/* Ubicación: barrio y referencia, calculados desde las coordenadas del mapa (confirmar con el local). */
+export const LOCATION = {
+  barrio: 'Almagro',
+  city: 'Buenos Aires',
+  reference: 'a unas 3 cuadras del Abasto Shopping y de la estación Carlos Gardel (línea B)',
+};
+
+/* MOCK: enlaces y promos de prueba hasta tener los reales */
+export const MOCK_LINKS = {
+  tiktok: '#', // TODO: URL real de TikTok
+  promos: '#', // TODO: sección / página de promos
+  giftCard: '#', // TODO: página de gift cards
+};
+
+export const PROMO_BANNER = [
+  'Promo navideña: Box de 6 cookies con 15% OFF',
+  'Gift Card Haus of Cookies: el regalo ideal',
+  'Pedidos para el 24 y 31 hasta agotar stock',
+  'Cookies edición Navidad por tiempo limitado',
+];
+
+/* Horarios de atención. Clave = día (0 = domingo ... 6 = sábado); sin clave = cerrado.
+   El miércoles no figuraba en el listado original, por eso queda cerrado. */
+export const HOURS_TIMEZONE = 'America/Argentina/Buenos_Aires';
+export const DAY_NAMES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+export const HOURS_ORDER = [1, 2, 3, 4, 5, 6, 0]; // lunes a domingo
+export const HOURS = {
+  0: ['13:00', '20:00'],
+  1: ['13:00', '20:00'],
+  2: ['13:00', '20:00'],
+  4: ['13:00', '20:00'],
+  5: ['13:00', '20:00'],
+  6: ['13:00', '20:00'],
+};
+
 export const NAV_ITEMS = [
-  { label: 'Página Principal', href: '#inicio' },
-  { label: 'Destacadas', href: '#destacadas' },
-  { label: 'Menú', href: '#nuestras-cookies' },
-  { label: 'Recalentá', href: '#recalenta' },
-  { label: 'Preguntas Frecuentes', href: '#preguntas-frecuentes' },
-  { label: '¿Dónde estamos?', href: '#ubicacion' },
+  { label: 'Menú', href: '/menu' },
+  { label: 'Promos', href: '/menu?cat=promos' },
+  { label: 'Recalentá', href: '/recalenta' },
+  { label: 'Preguntas Frecuentes', href: '/#preguntas-frecuentes' },
+  { label: '¿Dónde estamos?', href: '/#ubicacion' },
 ];
 
 /* Carrusel único principal (sin fotos repetidas consecutivamente) */
@@ -157,49 +209,58 @@ export const MENU_CATEGORIES = [
         description: 'Galleta artesanal de vainilla con trozos de chocolate con leche',
         meta: '120/125gr',
         price: '$5500',
+        image: '/images/cookie-chocochips.jpg',
       },
       {
         name: 'Red Velvet',
         description: 'Galleta artesanal de red velvet con trozos de chocolate blanco',
         price: '$5500',
+        image: '/images/cookie-red-velvet.jpg',
       },
       {
         name: 'Cinnamon Roll',
         description: 'Galleta artesanal de canela con frosting de queso crema',
         price: '$5500',
+        image: '/images/cookie-cinnamonroll.jpg',
       },
       {
         name: 'Chocolate',
         description: 'Galleta artesanal de chocolate con trozos de chocolate con leche',
         price: '$5500',
+        image: '/images/menu/05-cookie-chocolate.webp',
       },
       {
         name: 'Classic Oreo',
         description: 'Galleta artesanal con trozos de Oreo, chocolate con leche y blanco',
         price: '$5500',
+        image: '/images/menu/08-cookie-classic-oreo.webp',
       },
       {
         name: 'Lemon Pie',
         description: 'Galleta artesanal de vainilla con centro de pie de lima y merenguitos',
         price: '$5500',
+        image: '/images/menu/10-cookie-lemon-pie.webp',
       },
       {
         name: 'Classic Pistacho',
         description: 'Galleta artesanal de vainilla con trozos de pistacho y chocolate blanco',
         meta: 'Clásica Especial · 120/125gr',
         price: '$6500',
+        image: '/images/cookie-classic-pistacho.jpg',
       },
       {
         name: 'Choco Tiramisú',
         description: 'Galleta artesanal de chocolate con centro de crema de café',
         meta: 'Clásica Especial',
         price: '$6500',
+        image: '/images/menu/02-cookie-choco-tiramisu.webp',
       },
       {
         name: 'Classic Kinder',
         description: 'Galleta artesanal de vainilla y avellanas con chocolate con leche y blanco',
         meta: 'Clásica Especial',
         price: '$6500',
+        image: '/images/menu/03-cookie-classic-kinder.webp',
       },
     ],
   },
@@ -215,43 +276,50 @@ export const MENU_CATEGORIES = [
         name: 'Nutella',
         description: 'Galleta artesanal de vainilla con trozos de chocolate con leche, y relleno de Nutella',
         price: '$7500',
+        image: '/images/cookie-nutella.jpg',
       },
       {
         name: 'Red Velvet Nutella',
         description: 'Galleta artesanal de red velvet con trozos de chocolate con leche, y relleno de Nutella',
         meta: '140/145gr',
         price: '$7500',
+        image: '/images/cookie-red-velvet-nutella.jpg',
       },
       {
         name: 'Red Velvet Rellena',
         description: 'Galleta artesanal de red velvet con trozos de chocolate blanco, rellena de frosting de queso crema',
         price: '$7500',
+        image: '/images/menu/17-cookie-red-velvet-rellena.webp',
       },
       {
         name: 'Chocotorta',
         description: 'Galleta artesanal de chocolate con trozos de chocolate con leche, rellena de crema chocotorta',
         price: '$7500',
+        image: '/images/cookie-chocotorta.jpg',
       },
       {
         name: 'Oreo Rellena',
         description: 'Galleta artesanal de vainilla con trozos de Oreo, chocolate con leche y blanco, rellena de crema de Oreo',
         price: '$7500',
+        image: '/images/menu/14-cookie-oreo-chocoblanco.webp',
       },
       {
         name: 'Choco Volcán',
         description: 'Galleta artesanal de chocolate con trozos de chocolate con leche, rellena de crema de chocolate semiamargo',
         price: '$7500',
+        image: '/images/menu/16-cookie-choco-volcan.webp',
       },
       {
         name: 'Dulce De Leche',
         description: 'Galleta artesanal de vainilla con trozos de chocolate con leche, rellena de dulce de leche',
         price: '$7500',
+        image: '/images/menu/13-cookie-dulce-de-leche.webp',
       },
     ],
   },
   {
     id: 'deluxe-brookie',
-    title: 'Cookies Deluxe & Brookie',
+    title: 'Cookies Deluxe y Brookie',
     subtitle: 'Deluxe $8500 · Brookie $7000',
     image: '/images/cookie-brookie.jpg',
     imageAlt: 'Brookie artesanal marmolado',
@@ -262,86 +330,104 @@ export const MENU_CATEGORIES = [
         description: 'Galleta artesanal de vainilla y chocolate con trozos de chocolate con leche, rellena de Ferrero Rocher y Nutella',
         meta: 'Deluxe',
         price: '$8500',
+        image: '/images/menu/21-cookie-ferrero-duo.webp',
       },
       {
         name: 'Pistacho Rellena',
         description: 'Galleta artesanal de vainilla con trozos de pistacho y chocolate blanco, rellena de crema de pistacho',
         meta: 'Deluxe',
         price: '$8500',
+        image: '/images/menu/19-cookie-pistacho-rellena.webp',
       },
       {
         name: 'Kinder Rellena',
         description: 'Galleta artesanal de vainilla y avellanas con trozos de chocolate con leche y blanco, rellena de crema de avellanas',
         meta: 'Deluxe',
         price: '$8500',
+        image: '/images/menu/18-cookie-kinder.webp',
       },
       {
         name: 'Choco Dubai',
         description: 'Galleta artesanal de chocolate con trozos de chocolate con leche, rellena de crema de pistacho y kadaif crocante',
         meta: 'Deluxe · 140/145gr',
         price: '$8500',
+        image: '/images/hero/choco-dubai-plato.jpg',
       },
       {
         name: 'Brookie',
         description: 'Brownie artesanal marmoleado con trozos de galleta choco chips',
         meta: '150gr',
         price: '$7000',
+        image: '/images/cookie-brookie.jpg',
       },
     ],
   },
   {
     id: 'combos-cafe',
-    title: 'Combos & Café + Cookie',
-    subtitle: 'Cajas para compartir o disfrutar con café',
-    image: '/images/cookie-classic-pistacho.jpg',
-    imageAlt: 'Cookie Classic Pistacho en plato rosa',
-    imagePosition: '62% 60%',
+    title: 'Combos y Café + Cookie',
+    subtitle: 'Cajas para compartir o disfrutar con café · Promos vigentes',
+    isPromo: true,
+    image: '/images/menu/23-combo-mix-degustacion.webp',
+    imageAlt: 'Combo Mix Degustación de Haus of Cookies',
+    imagePosition: '50% 50%',
     items: [
       {
         name: 'Combo Clásico',
         description: 'Seis cookies clásicas a elección (*sólo una especial)',
+        meta: 'Promo Box x6',
         price: '$32300',
+        image: '/images/menu/22-combo-clasico.webp',
       },
       {
         name: 'Combo Relleno',
         description: 'Seis cookies rellenas a elección',
+        meta: 'Promo Box x6',
         price: '$42700',
+        image: '/images/menu/24-combo-rellenas.webp',
       },
       {
         name: 'Combo Deluxe',
         description: 'Cuatro cookies deluxe a elección',
+        meta: 'Promo Box x4',
         price: '$32300',
+        image: '/images/menu/25-combo-deluxe.webp',
       },
       {
         name: 'Combo Mix',
         description: 'Tres cookies clásicas y tres cookies rellenas a elección (**clásicas especiales no incluidas)',
+        meta: 'Promo Box x6',
         price: '$37000',
+        image: '/images/menu/23-combo-mix-degustacion.webp',
       },
       {
         name: 'Café + Cookie Clásica',
         description: 'Espresso, Americano, Cortado, Cappuccino o Café con Leche',
+        meta: 'Promo Merienda',
         price: '$8500',
       },
       {
         name: 'Café + Clásica Especial',
         description: 'Espresso, Americano, Cortado, Cappuccino o Café con Leche',
+        meta: 'Promo Merienda',
         price: '$9500',
       },
       {
         name: 'Café + Cookie Rellena',
         description: 'Espresso, Americano, Cortado, Cappuccino o Café con Leche',
+        meta: 'Promo Merienda',
         price: '$10500',
       },
       {
         name: 'Café + Cookie Deluxe',
         description: 'Espresso, Americano, Cortado, Cappuccino o Café con Leche',
+        meta: 'Promo Merienda',
         price: '$11500',
       },
     ],
   },
   {
     id: 'cafes-bebidas',
-    title: 'Cafés & Bebidas',
+    title: 'Cafés y Bebidas',
     subtitle: 'Para acompañar tus cookies',
     items: [
       { name: 'Espresso', price: '$3000' },

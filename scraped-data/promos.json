@@ -1,0 +1,47 @@
+{
+  "generado_en": "2026-11-28T18:50:56.734Z",
+  "fuente": "https://www.mercadopago.com.ar/menu/67015897",
+  "resumen": {
+    "total_productos": 25,
+    "productos_con_20_off": 21,
+    "combos_con_25_off": 4
+  },
+  "combos": [
+    {
+      "nombre": "Combo Clásico",
+      "descripcion": "6 Cookies Clásicas (una de cada una): - Choco Chips - Chocolate - Red Velvet - Classic Pistacho - Classic Oreo - Cinna R.",
+      "precio": 41438,
+      "precio_original": 55253,
+      "ahorro": 13815,
+      "descuento": "25% OFF",
+      "imagen_local": "scraped-data/fotos/22-combo-clasico.webp"
+    },
+    {
+      "nombre": "Combo Mix Degustación",
+      "descripcion": "6 Cookies para degustar (3 Clásicas, 3 Rellenas): - Choco Chips - Red Velvet - Cinna R - DDL - Chocotorta - RV Rellena",
+      "precio": 47532,
+      "precio_original": 63378,
+      "ahorro": 15846,
+      "descuento": "25% OFF",
+      "imagen_local": "scraped-data/fotos/23-combo-mix-degustacion.webp"
+    },
+    {
+      "nombre": "Combo Rellenas",
+      "descripcion": "6 Cookies Rellenas para degustar: - Nutella - DDL - Chocotorta - Choco Volcán - Red Velvet Rellena - Oreo Rellena.",
+      "precio": 54846,
+      "precio_original": 73128,
+      "ahorro": 18282,
+      "descuento": "25% OFF",
+      "imagen_local": "scraped-data/fotos/24-combo-rellenas.webp"
+    },
+    {
+      "nombre": "Combo Deluxe",
+      "descripcion": "4 Cookies Deluxe para degustar: Pistacho Rellena, Dubai, Kinder y Ferrero Duo (Medio bombón de decoración se podría enviar al costado)",
+      "precio": 41439,
+      "precio_original": 55253,
+      "ahorro": 13814,
+      "descuento": "25% OFF",
+      "imagen_local": "scraped-data/fotos/25-combo-deluxe.webp"
+    }
+  ]
+}

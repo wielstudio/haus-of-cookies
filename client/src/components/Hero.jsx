@@ -1,9 +1,23 @@
-import { useEffect, useRef } from 'react';
-import { LINKS } from '../data/hausData';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { LINKS, HERO_IMAGES, HERO_INTERVAL_MS } from '../data/hausData';
 import { SparkleStarSvg } from './BrandDecor';
+import { CookieIcon } from './Icons';
 
 export default function Hero() {
   const bgRef = useRef(null);
+  const [active, setActive] = useState(0);
+  const [reached, setReached] = useState(0); // foto más lejana mostrada hasta ahora
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = setInterval(() => setActive((i) => (i + 1) % HERO_IMAGES.length), HERO_INTERVAL_MS);
+    return () => clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    setReached((r) => Math.max(r, active));
+  }, [active]);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -23,7 +37,16 @@ export default function Hero() {
   return (
     <section id="inicio" className="hero">
       <div className="hero-bg" ref={bgRef} aria-hidden="true">
-        <img src="/images/hero-cookies.jpg" alt="" fetchPriority="high" />
+        {HERO_IMAGES.slice(0, Math.min(HERO_IMAGES.length, reached + 2)).map((src, i) => (
+          <img
+            key={src}
+            src={src}
+            alt=""
+            className={i === active ? 'is-active' : ''}
+            fetchPriority={i === 0 ? 'high' : 'low'}
+            decoding="async"
+          />
+        ))}
       </div>
       <div className="hero-overlay" aria-hidden="true" />
 
@@ -33,7 +56,7 @@ export default function Hero() {
           <SparkleStarSvg className="hero-sparkle hero-sparkle-2" size={20} color="#F8CAD9" />
           <h1 className="hero-logo-wrap">
             <img
-              src="/images/logo-haus.png"
+              src="/images/logo-haus.svg"
               alt="Haus of Cookies"
               className="hero-logo"
             />
@@ -42,7 +65,7 @@ export default function Hero() {
 
         <div className="hero-copy-block">
           <p className="hero-tagline">
-            Cocinadas en el día, decoradas en el momento, listas para vos 🍪
+            Cocinadas en el día, decoradas en el momento, listas para vos <CookieIcon className="inline-icon" />
           </p>
 
           <div className="hero-ctas">
@@ -54,9 +77,9 @@ export default function Hero() {
             >
               Pedí tus Cookies
             </a>
-            <a href="#nuestras-cookies" className="btn btn-outline">
+            <Link to="/menu" className="btn btn-outline">
               Ver Menú y Precios
-            </a>
+            </Link>
           </div>
         </div>
       </div>

@@ -1,4 +1,5 @@
-import { LINKS } from '../data/hausData';
+import { LINKS, LOCATION } from '../data/hausData';
+import { PinIcon } from './Icons';
 
 export default function LocationSection() {
   return (
@@ -10,8 +11,17 @@ export default function LocationSection() {
               <span className="eyebrow">Visitanos o pedí</span>
               <h2 className="section-title">¿Dónde estamos?</h2>
               <p style={{ marginTop: '0.85rem' }}>
-                Encontranos en el mapa, hacé tu pedido por WhatsApp o PedidosYa, y seguinos en
+                Encontranos en el mapa, hacé tu pedido por WhatsApp, PedidosYa o Mercado Pago, y seguinos en
                 Instagram para ver los horneados del día.
+              </p>
+              <p className="location-address">
+                <PinIcon size={22} />
+                <span>
+                  <strong>
+                    {LOCATION.barrio}, {LOCATION.city}
+                  </strong>
+                  {LOCATION.reference}
+                </span>
               </p>
             </div>
 
@@ -33,6 +43,16 @@ export default function LocationSection() {
                 className="contact-card-link"
               >
                 <span>Pedir por PedidosYa</span>
+                <span aria-hidden="true">→</span>
+              </a>
+
+              <a
+                href={LINKS.mercadoPago}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="contact-card-link"
+              >
+                <span>Pedir por Mercado Pago</span>
                 <span aria-hidden="true">→</span>
               </a>
 

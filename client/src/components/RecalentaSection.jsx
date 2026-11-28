@@ -1,4 +1,5 @@
-import { RECALENTA_STEPS } from '../data/hausData';
+import { Link } from 'react-router-dom';
+import { LINKS, RECALENTA_STEPS } from '../data/hausData';
 
 export default function RecalentaSection() {
   return (
@@ -6,7 +7,7 @@ export default function RecalentaSection() {
       <div className="container">
         <div className="recalenta-intro reveal">
           <span className="eyebrow">Recalentá</span>
-          <h2 className="section-title">¿Cómo puedo recalentar mis cookies?</h2>
+          <h1 className="section-title">¿Cómo puedo recalentar mis cookies?</h1>
         </div>
 
         <div className="recalenta-grid">
@@ -21,6 +22,15 @@ export default function RecalentaSection() {
               ))}
             </article>
           ))}
+        </div>
+
+        <div className="recalenta-cta reveal">
+          <Link to="/menu" className="btn btn-primary">
+            Ver menú y precios
+          </Link>
+          <a href={LINKS.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn-cream">
+            Pedí tus Cookies
+          </a>
         </div>
       </div>
     </section>
