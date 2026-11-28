@@ -1,36 +1,39 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { LINKS } from '../data/hausData';
-import { QUICK_REPLIES, getReply } from '../utils/botReplies';
+import { getReply } from '../utils/botReplies';
 import { ArrowUpIcon, ChatIcon, SendIcon, WhatsAppIcon } from './Icons';
+import { useT } from '../i18n/I18nProvider';
+import CookieMascot from './CookieMascot';
+import { tourMinutes, useTour } from './GuidedTour';
+import { useSiteContent } from '../content/siteContent';
+import { getExternalLinkProps } from '../utils/appDeepLink';
 
 /* Chatbot MOCK: responde con texto armado con los datos del sitio (ver utils/botReplies.js). */
-const GREETING = {
-  from: 'bot',
-  text: '¡Hola! Soy el asistente de Haus of Cookies (demo). Preguntame por precios, horarios, envíos o cómo recalentar tus cookies.',
-};
-
 function BotLink({ link, onNavigate }) {
+  const t = useT();
   if (link.href) {
     return (
-      <a href={link.href} className="chat-link" target="_blank" rel="noopener noreferrer">
-        {link.label}
+      <a {...getExternalLinkProps(link.href)} className="chat-link">
+        {t(link.label)}
       </a>
     );
   }
   return (
     <Link to={link.to} className="chat-link" onClick={onNavigate}>
-      {link.label}
+      {t(link.label)}
     </Link>
   );
 }
 
 export default function FloatingActions() {
+  const t = useT();
+  const { components, chat, LINKS } = useSiteContent();
+  const tour = useTour();
   const [showTop, setShowTop] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
-  const [messages, setMessages] = useState([GREETING]);
+  const [messages, setMessages] = useState([{ from: 'bot', greeting: true }]);
   const endRef = useRef(null);
   const inputRef = useRef(null);
 
@@ -58,7 +61,7 @@ export default function FloatingActions() {
 
   function ask(text) {
     if (!text.trim() || typing) return;
-    const reply = getReply(text);
+    const reply = getReply(text, t);
     setMessages((m) => [...m, { from: 'user', text }]);
     setTyping(true);
     // más texto = más "pensando"
@@ -82,19 +85,23 @@ export default function FloatingActions() {
 
   return (
     <>
+      {components.chat && (
       <section
         className={`chat-panel ${chatOpen ? 'is-open' : ''}`}
         role="dialog"
-        aria-label="Chat con Haus of Cookies"
+        aria-label={t("Chat con Haus of Cookies")}
         aria-hidden={!chatOpen}
         inert={!chatOpen}
       >
         <header className="chat-head">
-          <div>
-            <strong>Haus Bot</strong>
-            <span>Asistente de prueba</span>
+          <div className="chat-head-title">
+            <div className="chat-head-text">
+              <strong>{chat.name}</strong>
+              <span>{t(chat.subtitle)}</span>
+            </div>
+            <CookieMascot size={44} thinking={typing} />
           </div>
-          <button type="button" aria-label="Cerrar chat" onClick={() => setChatOpen(false)}>
+          <button type="button" aria-label={t("Cerrar chat")} onClick={() => setChatOpen(false)}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
               <path d="M5 5l14 14M19 5L5 19" />
             </svg>
@@ -104,7 +111,7 @@ export default function FloatingActions() {
         <div className="chat-body" aria-live="polite">
           {messages.map((m, i) => (
             <div key={i} className={`chat-msg chat-${m.from}`}>
-              <p className="chat-text">{m.text}</p>
+              <p className="chat-text">{m.greeting ? t(chat.greeting) : t(m.text)}</p>
               {m.links && (
                 <div className="chat-links">
                   {m.links.map((l) => (
@@ -115,7 +122,7 @@ export default function FloatingActions() {
             </div>
           ))}
           {typing && (
-            <div className="chat-msg chat-bot chat-typing" aria-label="Escribiendo">
+            <div className="chat-msg chat-bot chat-typing" aria-label={t("Escribiendo")}>
               <span />
               <span />
               <span />
@@ -125,9 +132,24 @@ export default function FloatingActions() {
         </div>
 
         <div className="chat-quick">
-          {QUICK_REPLIES.map((q) => (
+          {chat.tour !== false && (
+            <button
+              type="button"
+              className="chat-tour-btn"
+              disabled={typing || tour.running}
+              onClick={() => {
+                // la galleta despega desde la cabecera del chat
+                const rect = document.querySelector('.chat-head .cookie-mascot')?.getBoundingClientRect();
+                setChatOpen(false);
+                tour.start(rect);
+              }}
+            >
+              <span aria-hidden="true">🍪</span> {t('Recorrido ({n} min)', { n: tourMinutes() })}
+            </button>
+          )}
+          {(chat.quick || []).map((q) => (
             <button key={q} type="button" disabled={typing} onClick={() => ask(q)}>
-              {q}
+              {t(q)}
             </button>
           ))}
         </div>
@@ -137,29 +159,31 @@ export default function FloatingActions() {
             ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Escribí tu consulta…"
-            aria-label="Mensaje"
+            placeholder={t("Escribí tu consulta…")}
+            aria-label={t("Mensaje")}
           />
-          <button type="submit" aria-label="Enviar" disabled={!input.trim() || typing}>
+          <button type="submit" aria-label={t("Enviar")} disabled={!input.trim() || typing}>
             <SendIcon size={18} />
           </button>
         </form>
       </section>
+      )}
 
       <div className={`fab-stack ${chatOpen ? 'is-chat-open' : ''}`}>
         <a
           href="/"
           className={`fab fab-top ${showTop ? 'is-visible' : ''}`}
-          aria-label="Volver arriba"
+          aria-label={t("Volver arriba")}
           tabIndex={showTop ? 0 : -1}
           onClick={scrollTop}
         >
           <ArrowUpIcon size={22} />
         </a>
+        {components.chat && (
         <button
           type="button"
           className={`fab fab-chat ${chatOpen ? 'is-open' : ''}`}
-          aria-label={chatOpen ? 'Cerrar chat' : 'Abrir chat'}
+          aria-label={chatOpen ? t('Cerrar chat') : t('Abrir chat')}
           aria-expanded={chatOpen}
           onClick={() => setChatOpen((o) => !o)}
         >
@@ -168,15 +192,18 @@ export default function FloatingActions() {
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
+        )}
+        {components.whatsapp && (
         <a
           href={LINKS.whatsapp}
           target="_blank"
           rel="noopener noreferrer"
           className="fab fab-whatsapp"
-          aria-label="Escribinos por WhatsApp"
+          aria-label={t("Escribinos por WhatsApp")}
         >
           <WhatsAppIcon size={28} />
         </a>
+        )}
       </div>
     </>
   );

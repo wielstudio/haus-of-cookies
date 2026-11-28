@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
 import CookieMenu from '../components/CookieMenu';
+import { useT } from '../i18n/I18nProvider';
 
 export default function MenuPage() {
+  const t = useT();
   useEffect(() => {
-    document.title = 'Menú y precios — Haus of Cookies';
+    document.title = t('Menú y precios — Haus of Cookies');
   }, []);
 
   return (

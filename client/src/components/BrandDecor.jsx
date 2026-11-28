@@ -75,37 +75,75 @@ export function CrumbsSvg({ className = '' }) {
 }
 
 export function BakedDailyBadgeSvg({ className = '' }) {
+  /* Anillo de texto: radio 46,5 -> circunferencia ~292. textLength ajusta el texto para que dé
+     EXACTAMENTE una vuelta (antes era más largo que el círculo y se superponía). */
+  const ring = 'M 60,60 m -46.5,0 a 46.5,46.5 0 1,1 93,0 a 46.5,46.5 0 1,1 -93,0';
+  const ink = '#3A2116';
+  const disc = '#F8CAD9';
+
   return (
     <svg
-      className={`brand-svg svg-badge-spin ${className}`}
-      width="112"
-      height="112"
+      className={`brand-svg ${className}`}
+      width="136"
+      height="136"
       viewBox="0 0 120 120"
       fill="none"
-      aria-hidden="true"
+      role="img"
+      aria-label="Horneado en el día, Haus of Cookies"
     >
       <defs>
-        <path
-          id="baked-circle-path"
-          d="M 60, 60 m -42, 0 a 42,42 0 1,1 84,0 a 42,42 0 1,1 -84,0"
-        />
+        <path id="baked-ring-path" d={ring} />
       </defs>
-      <circle cx="60" cy="60" r="56" fill="#FDF6EA" stroke="#3A2116" strokeWidth="2" />
-      <text
-        fill="#3A2116"
-        fontSize="10.2"
-        fontWeight="700"
-        fontFamily="Poppins, sans-serif"
-        letterSpacing="2.2"
-      >
-        <textPath href="#baked-circle-path" startOffset="0%">
-          HORNEADO EN EL DÍA • HAUS OF COOKIES •
-        </textPath>
-      </text>
-      <circle cx="60" cy="60" r="14" fill="#F8CAD9" />
-      <circle cx="56" cy="57" r="2.2" fill="#3A2116" />
-      <circle cx="64" cy="59" r="2" fill="#3A2116" />
-      <circle cx="59" cy="65" r="2.2" fill="#3A2116" />
+
+      {/* medallón */}
+      <circle cx="60" cy="60" r="58" fill="#FDF6EA" stroke={ink} strokeWidth="2.2" />
+      <circle cx="60" cy="60" r="36.5" fill={disc} stroke={ink} strokeWidth="1.8" />
+
+      <g className="badge-ring">
+        <text
+          fill={ink}
+          fontSize="8.4"
+          fontWeight="800"
+          fontFamily="Poppins, sans-serif"
+          dominantBaseline="middle"
+        >
+          <textPath href="#baked-ring-path" startOffset="0" textLength="289" lengthAdjust="spacing">
+            HORNEADO EN EL DÍA • HAUS OF COOKIES •
+          </textPath>
+        </text>
+      </g>
+
+      {/* galleta: masa dorada, chips de chocolate, trozos de chocolate blanco y un mordisco */}
+      <g transform="translate(60 61)">
+        <ellipse cx="1.5" cy="25.5" rx="19" ry="3" fill={ink} opacity="0.14" />
+        <circle r="25" fill="#E3AC66" stroke={ink} strokeWidth="2" />
+        <path d="M-16 -12 A21 21 0 0 1 -2 -21" stroke="#F4D49E" strokeWidth="2.6" strokeLinecap="round" opacity="0.85" />
+        <path d="M14 18 A21 21 0 0 1 -4 22" stroke="#C98A45" strokeWidth="2.2" strokeLinecap="round" opacity="0.8" />
+
+        {/* mordisco (círculos del color del fondo, con borde para marcar el corte) */}
+        <circle cx="19.5" cy="-16" r="8" fill={disc} stroke={ink} strokeWidth="2" />
+        <circle cx="10" cy="-24.5" r="5.4" fill={disc} stroke={ink} strokeWidth="2" />
+        <circle cx="25" cy="-4" r="5.6" fill={disc} stroke={ink} strokeWidth="2" />
+        <circle cx="19.5" cy="-16" r="6.2" fill={disc} />
+        <circle cx="10" cy="-24.5" r="3.8" fill={disc} />
+        <circle cx="25" cy="-4" r="4" fill={disc} />
+
+        {/* chips de chocolate */}
+        <g fill={ink}>
+          <ellipse cx="-10" cy="-8" rx="4.6" ry="3.4" transform="rotate(-24 -10 -8)" />
+          <ellipse cx="3" cy="-3" rx="4" ry="3" transform="rotate(18 3 -3)" />
+          <ellipse cx="-13" cy="7" rx="4.2" ry="3.1" transform="rotate(12 -13 7)" />
+          <ellipse cx="7" cy="11" rx="4.8" ry="3.4" transform="rotate(-16 7 11)" />
+          <ellipse cx="-3" cy="17" rx="3.4" ry="2.6" transform="rotate(26 -3 17)" />
+          <ellipse cx="15" cy="3" rx="3.2" ry="2.5" transform="rotate(-8 15 3)" />
+        </g>
+        {/* trozos de chocolate blanco */}
+        <g fill="#FDEFB4" stroke={ink} strokeWidth="1.1" strokeLinejoin="round">
+          <rect x="-6" y="-17" width="6.4" height="5.2" rx="1.2" transform="rotate(-14 -3 -14)" />
+          <rect x="-2.5" y="5" width="6" height="4.8" rx="1.2" transform="rotate(20 0 7)" />
+          <rect x="-21" y="-1" width="5.6" height="4.6" rx="1.2" transform="rotate(-20 -18 1)" />
+        </g>
+      </g>
     </svg>
   );
 }

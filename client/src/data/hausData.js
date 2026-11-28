@@ -1,3 +1,7 @@
+/* WhatsApp: número visible y descuento por pedir directo (se muestra en todos los botones de pedido) */
+export const WHATSAPP_PHONE = '+54 9 11 3051-5801';
+export const WHATSAPP_OFF = '30% OFF';
+
 export const LINKS = {
   home: '/',
   menu: '/menu',
@@ -10,12 +14,13 @@ export const LINKS = {
   pedidosYa:
     'https://www.pedidosya.com.ar/restaurantes/buenos-aires/haus-of-cookies-1cc53057-b5c6-4def-979a-f0e0062d0ae2-menu',
   mercadoPago: 'https://www.mercadopago.com.ar/menu/67015897',
-  rappi: 'https://www.rappi.com.ar/', // TODO: reemplazar por la URL de la tienda de Haus of Cookies en Rappi
+  rappi: 'https://www.rappi.com.ar/restaurantes/241186-haus-of-cookies',
   menuPdf: 'https://drive.google.com/file/d/1o7TB-t94pv3SiwBsGMQl-BEuNePmXMKh/preview',
   menuWeb: 'https://www.hausofcookies.com.ar/men%C3%BA',
   mapEmbed:
-    'https://maps.google.com/maps?hl=es&ll=-34.603876,-58.414386&q=-34.603869,-58.414327&z=17&output=embed',
-  mapDirect: 'https://maps.google.com/?q=-34.603869,-58.414327',
+    'https://maps.google.com/maps?hl=es&q=S%C3%A1nchez+de+Bustamante+511,+Almagro,+Buenos+Aires,+Argentina&z=17&output=embed',
+  mapDirect:
+    'https://www.google.com/maps/search/?api=1&query=S%C3%A1nchez+de+Bustamante+511,+Almagro,+Buenos+Aires,+Argentina',
 };
 
 /* Fotos que rotan en el fondo del hero (cada HERO_INTERVAL_MS) */
@@ -33,8 +38,88 @@ export const HERO_IMAGES = [
   '/images/hero/vitrina.jpg',
 ];
 
-/* Ubicación: barrio y referencia, calculados desde las coordenadas del mapa (confirmar con el local). */
+/* Fotos que van cambiando en la sección de identidad (contenedor grande de la izquierda). */
+export const IDENTITY_IMAGES = [
+  { src: '/images/cookies-bandeja.jpg', alt: 'Bandeja de cookies recién horneadas: chips, chocolate y red velvet con chocolate blanco', position: '50% 50%' },
+  { src: '/images/cookies-vitrina.jpg', alt: 'Vitrina con cookies de pistacho, chocolate, dulce de leche y chocolate blanco', position: '50% 50%' },
+  { src: '/images/plate-cookies.jpg', alt: 'Cookies artesanales de Haus of Cookies servidas en un plato rosa', position: '50% 45%' },
+  { src: '/images/hero/chocolate-drizzle.jpg', alt: 'Cookie con chocolate y chips sobre una cakestand', position: '50% 50%' },
+  { src: '/images/hero/choco-dubai-plato.jpg', alt: 'Cookie Choco Dubai con pistacho en plato rosa', position: '42% 50%' },
+  { src: '/images/hero/mesa-plato.jpg', alt: 'Cookie rellena con chocolate sobre un plato blanco', position: '35% 50%' },
+  { src: '/images/hero/brookie-corte.jpg', alt: 'Brookie: brownie marmolado con trozos de cookie', position: '60% 50%' },
+  { src: '/images/hero/cookie-plato-rosa.jpg', alt: 'Cookie con chocolate en plato rosa', position: '50% 50%' },
+  { src: '/images/hero/vitrina.jpg', alt: 'Vitrina con las cookies del día en Haus of Cookies', position: '65% 50%' },
+];
+
+/* Menú propio (sin Google Drive): lo genera scripts/menu/build_menu_assets.py a partir de los PDF de referencias/ */
+export const SITE_URL = 'https://www.hausofcookies.com.ar'; // dominio de producción (el QR apunta acá)
+export const MENU_URL = `${SITE_URL}/menu`;
+export const MENU_PDF = '/menu/menu-haus-of-cookies.pdf';
+export const MENU_PAGES = [
+  { src: '/menu/menu-1.webp', label: 'Cookies 1', width: 1800, height: 1232 },
+  { src: '/menu/menu-2.webp', label: 'Cookies 2', width: 1800, height: 1232 },
+  { src: '/menu/menu-3.webp', label: 'Cafés', width: 1100, height: 1559 },
+  { src: '/menu/menu-4.webp', label: 'Bebidas', width: 1100, height: 1559 },
+  { src: '/menu/menu-5.webp', label: 'Visitanos', width: 1100, height: 1559 },
+];
+
+export const FULL_MENU_PDF = '/menu/full-menu-haus-of-cookies.pdf';
+export const FULL_MENU_PAGES = [
+  { src: '/menu/full-menu-1.webp', label: 'Clásicas', width: 1240, height: 1754 },
+  { src: '/menu/full-menu-2.webp', label: 'Rellenas & Deluxe', width: 1240, height: 1754 },
+  { src: '/menu/full-menu-3.webp', label: 'Combos & Café', width: 1240, height: 1754 },
+];
+
+/* V3: recreación exacta del menú original (scripts/menu-v3/build.py), para comparar con el original y el Full Menu */
+/* Full Menu en inglés (lo genera scripts/menu/build_full_menu_en.py) */
+export const FULL_MENU_EN_PDF = '/menu/full-menu-en-haus-of-cookies.pdf';
+export const FULL_MENU_EN_PAGES = [
+  { src: '/menu/full-menu-en-1.webp', label: 'Classics', width: 1240, height: 1754 },
+  { src: '/menu/full-menu-en-2.webp', label: 'Filled & Deluxe', width: 1240, height: 1754 },
+  { src: '/menu/full-menu-en-3.webp', label: 'Combos & Coffee', width: 1240, height: 1754 },
+];
+
+export const V3_MENU_PDF = '/menu/v3-haus-of-cookies.pdf';
+export const V3_MENU_PAGES = [
+  { src: '/menu/v3-1.webp', label: 'Cookies 1', width: 1800, height: 1232 },
+  { src: '/menu/v3-2.webp', label: 'Cookies 2', width: 1800, height: 1232 },
+  { src: '/menu/v3-3.webp', label: 'Cafés', width: 1100, height: 1557 },
+  { src: '/menu/v3-4.webp', label: 'Bebidas', width: 1100, height: 1557 },
+];
+
+/* Menús que abre el visor a pantalla completa. `navLabel` = texto del botón en el nav mientras el visor está abierto. */
+export const MENU_DOCS = [
+  {
+    id: 'original',
+    navLabel: 'Menú original',
+    title: 'Menú Haus of Cookies',
+    pdfUrl: MENU_PDF,
+    downloadName: 'Menu-Haus-of-Cookies.pdf',
+    pages: MENU_PAGES,
+  },
+  {
+    id: 'full',
+    navLabel: 'Full Menu (V2)',
+    title: 'Full Menu — Haus of Cookies',
+    pdfUrl: FULL_MENU_PDF,
+    downloadName: 'Full-Menu-Haus-of-Cookies.pdf',
+    pages: FULL_MENU_PAGES,
+    pagesEn: FULL_MENU_EN_PAGES,
+    pdfUrlEn: FULL_MENU_EN_PDF,
+  },
+  {
+    id: 'v3',
+    navLabel: 'Menú V3 (réplica)',
+    title: 'Menú V3 — réplica exacta',
+    pdfUrl: V3_MENU_PDF,
+    downloadName: 'Menu-V3-Haus-of-Cookies.pdf',
+    pages: V3_MENU_PAGES,
+  },
+];
+
+/* Ubicación del local: Sánchez de Bustamante 511, Almagro. La referencia (cuadras) es orientativa. */
 export const LOCATION = {
+  street: 'Sánchez de Bustamante 511', // domicilio exacto del local
   barrio: 'Almagro',
   city: 'Buenos Aires',
   reference: 'a unas 3 cuadras del Abasto Shopping y de la estación Carlos Gardel (línea B)',
@@ -47,12 +132,62 @@ export const MOCK_LINKS = {
   giftCard: '#', // TODO: página de gift cards
 };
 
-export const PROMO_BANNER = [
-  'Promo navideña: Box de 6 cookies con 15% OFF',
-  'Gift Card Haus of Cookies: el regalo ideal',
-  'Pedidos para el 24 y 31 hasta agotar stock',
-  'Cookies edición Navidad por tiempo limitado',
+/* Promos (contenido MOCK). `banner` = frase corta del banner; el resto se ve en el pop-up al hacer clic. */
+export const PROMOS = [
+  {
+    id: 'whatsapp-30',
+    banner: 'Pedidos por WhatsApp 30% OFF',
+    eyebrow: 'Pedidos por WhatsApp',
+    title: 'Pedidos por WhatsApp 30% OFF',
+    description:
+      'Pedí directo por WhatsApp y llevate un 30% de descuento frente a las apps de delivery. Escribinos y armamos tu pedido.',
+    cta: 'Pedir por WhatsApp',
+    href: LINKS.whatsapp,
+  },
+  {
+    id: 'box-navidad',
+    banner: 'Promo navideña: Box de 6 cookies con 15% OFF',
+    eyebrow: 'Promo navideña',
+    title: 'Box de 6 cookies con 15% OFF',
+    description:
+      'Armá tu box de 6 cookies a elección y llevate un 15% de descuento. Válido para retirar o con envío, hasta agotar stock.',
+    cta: 'Pedir mi box',
+    href: LINKS.whatsapp,
+  },
+  {
+    id: 'gift-card',
+    banner: 'Gift Card Haus of Cookies: el regalo ideal',
+    eyebrow: 'Gift Card',
+    title: 'El regalo ideal: una Gift Card',
+    description:
+      'Regalá cookies recién horneadas. Elegí el monto, coordiná por WhatsApp y la recibís lista para regalar.',
+    cta: 'Pedir mi Gift Card',
+    href: LINKS.whatsapp,
+  },
+  {
+    id: 'pedidos-fiestas',
+    banner: 'Pedidos para el 24 y 31 hasta agotar stock',
+    eyebrow: 'Fiestas',
+    title: 'Pedidos para el 24 y el 31',
+    description:
+      'Reservá tu pedido con tiempo para las fiestas: el stock es limitado y se agota. Escribinos por WhatsApp y lo dejamos anotado.',
+    cta: 'Reservar mi pedido',
+    href: LINKS.whatsapp,
+  },
+  {
+    id: 'edicion-navidad',
+    banner: 'Cookies edición Navidad por tiempo limitado',
+    eyebrow: 'Edición limitada',
+    title: 'Cookies edición Navidad',
+    description:
+      'Sabores especiales de fin de año, solo por tiempo limitado. Mirá el menú y elegí tus favoritas antes de que se terminen.',
+    cta: 'Ver el menú',
+    to: '/menu',
+  },
 ];
+
+/* Frases cortas del banner y del chatbot */
+export const PROMO_BANNER = PROMOS.map((p) => p.banner);
 
 /* Horarios de atención. Clave = día (0 = domingo ... 6 = sábado); sin clave = cerrado.
    El miércoles no figuraba en el listado original, por eso queda cerrado. */
@@ -430,20 +565,20 @@ export const MENU_CATEGORIES = [
     title: 'Cafés y Bebidas',
     subtitle: 'Para acompañar tus cookies',
     items: [
-      { name: 'Espresso', price: '$3000' },
-      { name: 'Americano', price: '$3000' },
-      { name: 'Cortado', price: '$4000' },
-      { name: 'Café con Leche', price: '$4000' },
-      { name: 'Cappuccino', price: '$4000' },
-      { name: 'Mocaccino', price: '$4500' },
-      { name: 'Latte', price: '$5000' },
-      { name: 'Latte Vainilla', price: '$6000' },
-      { name: 'Latte Caramelo', price: '$6000' },
-      { name: 'Latte Pistacho', price: '$6000' },
-      { name: 'Latte Avellana', price: '$6000' },
-      { name: 'Gaseosas', price: '$2500' },
-      { name: 'Agua Levité', price: '$2100' },
-      { name: 'Agua Mineral', price: '$2000' },
+      { name: 'Espresso', group: 'Cafetería', price: '$3000' },
+      { name: 'Americano', group: 'Cafetería', price: '$3000' },
+      { name: 'Cortado', group: 'Cafetería', price: '$4000' },
+      { name: 'Café con Leche', group: 'Cafetería', price: '$4000' },
+      { name: 'Cappuccino', group: 'Cafetería', price: '$4000' },
+      { name: 'Mocaccino', group: 'Cafetería', price: '$4500' },
+      { name: 'Latte', group: 'Cafetería', price: '$5000' },
+      { name: 'Latte Vainilla', group: 'Cafetería', price: '$6000' },
+      { name: 'Latte Caramelo', group: 'Cafetería', price: '$6000' },
+      { name: 'Latte Pistacho', group: 'Cafetería', price: '$6000' },
+      { name: 'Latte Avellana', group: 'Cafetería', price: '$6000' },
+      { name: 'Gaseosas', group: 'Bebidas', price: '$2500' },
+      { name: 'Agua Levité', group: 'Bebidas', price: '$2100' },
+      { name: 'Agua Mineral', group: 'Bebidas', price: '$2000' },
     ],
   },
 ];

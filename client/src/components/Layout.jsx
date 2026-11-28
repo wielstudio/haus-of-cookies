@@ -5,10 +5,37 @@ import PromoBanner from './PromoBanner';
 import Footer from './Footer';
 import PromoPopup from './PromoPopup';
 import FloatingActions from './FloatingActions';
+import MenuViewer from './MenuViewer';
+import { MenuViewerProvider, useMenuViewer } from './MenuViewerContext';
+import EditBridge from './EditBridge';
+import { isEditMode, useSiteContent } from '../content/siteContent';
+import { CartProvider } from '../context/CartContext';
+import CartDrawer from './CartDrawer';
+import { TourProvider } from './GuidedTour';
 
 /* Estructura común a todas las páginas: header, banner, contenido, footer y botones flotantes. */
 export default function Layout() {
+  return (
+    <CartProvider>
+      <MenuViewerProvider>
+        <TourProvider>
+          <LayoutInner />
+        </TourProvider>
+      </MenuViewerProvider>
+    </CartProvider>
+  );
+}
+
+function LayoutInner() {
   const { pathname, hash, key } = useLocation();
+  const { close: closeViewer } = useMenuViewer();
+  const { components } = useSiteContent();
+
+  // al cambiar de página se cierra el visor del menú
+  useEffect(() => {
+    closeViewer();
+  }, [pathname, closeViewer]);
+
   const prevPath = useRef(pathname);
 
   // Scroll al navegar: a la sección (#hash) o arriba de todo en una página nueva.
@@ -41,7 +68,8 @@ export default function Layout() {
     const AUTO =
       'main section .container > *:not(.menu-categories-stack), .menu-teaser-grid > li, .menu-category-block';
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const seen = new WeakSet();
+    const observing = new WeakSet(); // elementos que ya están siendo observados
+    const staggered = new WeakSet();
 
     const observer =
       !prefersReduced && 'IntersectionObserver' in window
@@ -52,6 +80,7 @@ export default function Layout() {
                 const el = entry.target;
                 el.classList.add('is-visible');
                 observer.unobserve(el);
+                observing.delete(el);
                 // el retraso es solo para la entrada: se limpia para no afectar los hover
                 if (el.style.transitionDelay) setTimeout(() => (el.style.transitionDelay = ''), 1600);
               });
@@ -68,18 +97,19 @@ export default function Layout() {
       });
 
       document.querySelectorAll('.reveal, .section-title, .identity-headline').forEach((el) => {
-        if (seen.has(el)) return;
-        seen.add(el);
+        if (el.classList.contains('is-visible') || observing.has(el)) return;
         if (!observer) {
           el.classList.add('is-visible');
           return;
         }
-        if (el.classList.contains('reveal') && el.parentElement) {
+        if (el.classList.contains('reveal') && el.parentElement && !staggered.has(el)) {
+          staggered.add(el);
           // Escalonado: hasta 4 pasos de 80 ms entre hermanos.
           const siblings = [...el.parentElement.children].filter((c) => c.classList.contains('reveal'));
           const i = siblings.indexOf(el);
           if (i > 0) el.style.transitionDelay = `${Math.min(i, 4) * 80}ms`;
         }
+        observing.add(el);
         observer.observe(el);
       });
     };
@@ -87,7 +117,8 @@ export default function Layout() {
     process();
     const main = document.getElementById('main-content');
     const mutations = main ? new MutationObserver(() => requestAnimationFrame(process)) : null;
-    mutations?.observe(main, { childList: true, subtree: true });
+    // también si React reinicia las clases de un elemento (se vuelve a observar)
+    mutations?.observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 
     return () => {
       observer?.disconnect();
@@ -102,7 +133,7 @@ export default function Layout() {
       </a>
 
       <Header />
-      <PromoBanner />
+      {components.banner && <PromoBanner />}
 
       <main id="main-content">
         <Suspense fallback={<div className="page-loading" aria-busy="true" />}>
@@ -110,9 +141,11 @@ export default function Layout() {
         </Suspense>
       </main>
 
-      <Footer />
-      <FloatingActions />
-      <PromoPopup />
+      {components.footer && <Footer />}
+      <MenuViewer />
+      <CartDrawer />
+      {(components.chat || components.whatsapp) && <FloatingActions />}
+      {isEditMode() ? <EditBridge /> : components.popup && <PromoPopup />}
     </>
   );
 }

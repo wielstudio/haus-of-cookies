@@ -1,9 +1,17 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { FEATURED_COOKIES, LINKS } from '../data/hausData';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useSiteContent } from '../content/siteContent';
+import CartStepper from './CartStepper';
+import { useT } from '../i18n/I18nProvider';
 
-const LOOP_ITEMS = [...FEATURED_COOKIES, ...FEATURED_COOKIES];
+
+/* Tiempo que tarda el carrusel en dar una vuelta completa (antes 28 s): más alto = más lento. */
+const LOOP_DURATION_MS = 60000;
 
 export default function FeaturedCarousel() {
+  const t = useT();
+  const { FEATURED_COOKIES, MENU_CATEGORIES } = useSiteContent();
+  const LOOP_ITEMS = useMemo(() => [...FEATURED_COOKIES, ...FEATURED_COOKIES], [FEATURED_COOKIES]);
   const viewportRef = useRef(null);
   const trackRef = useRef(null);
 
@@ -13,7 +21,9 @@ export default function FeaturedCarousel() {
   const rafRef = useRef(null);
   const lastTsRef = useRef(0);
   const pausedRef = useRef(false);
+  const hoverRef = useRef(false); // el mouse (o el foco) está sobre el carrusel: se frena mientras tanto
   const dragRef = useRef({ active: false, startX: 0, startOffset: 0, moved: false });
+  const pointerIdRef = useRef(0);
 
   const [isDragging, setIsDragging] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -81,8 +91,8 @@ export default function FeaturedCarousel() {
       const dt = Math.min(48, ts - lastTsRef.current);
       lastTsRef.current = ts;
 
-      if (!pausedRef.current && !dragRef.current.active && halfWidthRef.current > 0) {
-        const speedPxPerMs = halfWidthRef.current / 28000;
+      if (!pausedRef.current && !hoverRef.current && !dragRef.current.active && halfWidthRef.current > 0) {
+        const speedPxPerMs = halfWidthRef.current / LOOP_DURATION_MS;
         offsetRef.current = wrapOffset(offsetRef.current - speedPxPerMs * dt);
         applyTransform(offsetRef.current);
       }
@@ -125,14 +135,18 @@ export default function FeaturedCarousel() {
       startOffset: offsetRef.current,
       moved: false,
     };
-    setIsDragging(true);
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    pointerIdRef.current = e.pointerId;
   };
 
   const onPointerMove = (e) => {
     if (!dragRef.current.active) return;
     const dx = e.clientX - dragRef.current.startX;
-    if (Math.abs(dx) > 6) dragRef.current.moved = true;
+    if (!dragRef.current.moved && Math.abs(dx) > 6) {
+      dragRef.current.moved = true;
+      setIsDragging(true);
+      e.currentTarget.setPointerCapture?.(pointerIdRef.current);
+    }
+    if (!dragRef.current.moved) return;
     offsetRef.current = wrapOffset(dragRef.current.startOffset + dx);
     applyTransform(offsetRef.current);
   };
@@ -142,6 +156,10 @@ export default function FeaturedCarousel() {
     dragRef.current.active = false;
     setIsDragging(false);
     pausedRef.current = false;
+    // el 'moved' se limpia después del clic que sigue al arrastre
+    setTimeout(() => {
+      dragRef.current.moved = false;
+    }, 0);
   };
 
   const onKeyDown = (e) => {
@@ -159,33 +177,34 @@ export default function FeaturedCarousel() {
       id="destacadas"
       className="carousel-section"
       aria-roledescription="carrusel"
-      aria-label="Cookies"
+      aria-label={t("Nuestras cookies")}
       onMouseEnter={() => {
-        pausedRef.current = true;
+        hoverRef.current = true;
       }}
       onMouseLeave={() => {
+        hoverRef.current = false;
         pausedRef.current = false;
       }}
       onFocusCapture={() => {
-        pausedRef.current = true;
+        hoverRef.current = true;
       }}
       onBlurCapture={() => {
-        pausedRef.current = false;
+        hoverRef.current = false;
       }}
       onKeyDown={onKeyDown}
     >
       <div className="container">
         <div className="carousel-header reveal reveal-up">
           <div>
-            <span className="eyebrow eyebrow--lower">Recién salidas del horno</span>
-            <h2 className="section-title">Cookies</h2>
+            <span className="eyebrow eyebrow--lower">{t("Recién salidas del horno")}</span>
+            <h2 className="section-title">{t("Nuestras Cookies")}</h2>
           </div>
 
           <div className="carousel-controls">
             <button
               type="button"
               className="carousel-btn"
-              aria-label="Desplazar hacia atrás"
+              aria-label={t("Desplazar hacia atrás")}
               onClick={() => nudgeBy(-1)}
             >
               ←
@@ -193,7 +212,7 @@ export default function FeaturedCarousel() {
             <button
               type="button"
               className="carousel-btn"
-              aria-label="Desplazar hacia adelante"
+              aria-label={t("Desplazar hacia adelante")}
               onClick={() => nudgeBy(1)}
             >
               →
@@ -207,7 +226,7 @@ export default function FeaturedCarousel() {
         className={`slider-viewport ${isDragging ? 'is-dragging' : ''}`}
         tabIndex={0}
         role="region"
-        aria-label="Carrusel continuo de cookies destacadas"
+        aria-label={t("Carrusel continuo de cookies destacadas")}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -216,6 +235,10 @@ export default function FeaturedCarousel() {
         <div ref={trackRef} className="slider-track featured-track">
           {LOOP_ITEMS.map((cookie, idx) => {
             const isClone = idx >= FEATURED_COOKIES.length;
+            // la cookie destacada es un producto del menú: "Pedir" lleva a su categoría y el + la agrega al carrito
+            const category = MENU_CATEGORIES.find((c) => c.items.some((i) => i.name === cookie.name));
+            const product = category?.items.find((i) => i.name === cookie.name);
+            const menuTo = category ? `/menu?cat=${category.id}` : '/menu';
             return (
               <article
                 key={`${cookie.id}-${idx}`}
@@ -224,52 +247,51 @@ export default function FeaturedCarousel() {
                 aria-hidden={isClone ? 'true' : undefined}
                 className="featured-slide"
               >
-                <a
-                  href={LINKS.whatsapp}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  to={menuTo}
                   tabIndex={isClone ? -1 : undefined}
                   className={`featured-slide-media is-${cookie.aspect}`}
+                  draggable={false}
                   onClick={(e) => {
                     if (dragRef.current.moved) e.preventDefault();
                   }}
-                  aria-label={`Pedir ${cookie.name} por WhatsApp`}
+                  aria-label={t('Ver {name} en el menú', { name: t(cookie.name) })}
                 >
                   <img
                     src={cookie.image}
-                    alt={isClone ? '' : cookie.name}
+                    alt={isClone ? '' : t(cookie.name)}
                     loading="lazy"
                     draggable={false}
                     style={{ objectPosition: cookie.objectPosition }}
                   />
-                </a>
+                </Link>
 
                 <div className="featured-slide-body">
                   <div className="cookie-meta-row">
-                    <span className="cookie-cat">{cookie.category}</span>
+                    <span className="cookie-cat">{t(cookie.category)}</span>
                     <span className="cookie-price-pill">{cookie.price}</span>
                   </div>
 
-                  <h3 className="cookie-title">{cookie.name}</h3>
+                  <h3 className="cookie-title">{t(cookie.name)}</h3>
                   <p className="cookie-desc">
-                    {cookie.description}
+                    {t(cookie.description)}
                     {cookie.weight ? ` (${cookie.weight})` : ''}
                   </p>
 
                   <div className="cookie-actions">
-                    <a
-                      href={LINKS.whatsapp}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    {product && <CartStepper item={product} category={category} tabIndex={isClone ? -1 : undefined} />}
+                    <Link
+                      to={menuTo}
                       tabIndex={isClone ? -1 : undefined}
                       className="cookie-cta"
-                      aria-label={`Pedir ${cookie.name} por WhatsApp`}
+                      draggable={false}
+                      aria-label={t('Ver {name} en el menú', { name: t(cookie.name) })}
                       onClick={(e) => {
                         if (dragRef.current.moved) e.preventDefault();
                       }}
                     >
-                      Pedir →
-                    </a>
+                      {t("Pedir →")}
+                    </Link>
                   </div>
                 </div>
               </article>

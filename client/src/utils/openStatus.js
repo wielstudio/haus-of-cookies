@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { DAY_NAMES, HOURS, HOURS_TIMEZONE } from '../data/hausData';
+import { DAY_NAMES, HOURS_TIMEZONE } from '../data/hausData';
+import { getSiteContent, useSiteContent } from '../content/siteContent';
+import { useT } from '../i18n/I18nProvider';
 
 const toMinutes = (t) => {
   const [h, m] = t.split(':').map(Number);
@@ -25,10 +27,11 @@ function nowInStoreZone(date) {
   };
 }
 
-export const slotText = (slot) => (slot ? `${slot[0]} a ${slot[1]}` : 'Cerrado');
+export const slotText = (slot, t = (s) => s) => (slot ? t('{a} a {b}', { a: slot[0], b: slot[1] }) : t('Cerrado'));
 
 /* Estado actual del local según HOURS. */
-export function getOpenStatus(date = new Date()) {
+export function getOpenStatus(date = new Date(), t = (s) => s) {
+  const { HOURS } = getSiteContent();
   const { day, minutes } = nowInStoreZone(date);
   const today = HOURS[day];
   const open = Boolean(today) && minutes >= toMinutes(today[0]) && minutes < toMinutes(today[1]);
@@ -37,34 +40,37 @@ export function getOpenStatus(date = new Date()) {
     return {
       open: true,
       todayIdx: day,
-      label: 'Abierto ahora',
-      slot: slotText(today),
-      detail: `hasta las ${today[1]}`,
+      label: t('Abierto ahora'),
+      slot: slotText(today, t),
+      detail: t('hasta las {h}', { h: today[1] }),
     };
   }
 
   // Próxima apertura: hoy más tarde, o el próximo día con horario.
-  let detail = 'sin horarios';
+  let detail = t('sin horarios');
   if (today && minutes < toMinutes(today[0])) {
-    detail = `abre hoy a las ${today[0]}`;
+    detail = t('abre hoy a las {h}', { h: today[0] });
   } else {
     for (let i = 1; i <= 7; i += 1) {
       const d = (day + i) % 7;
       if (HOURS[d]) {
-        detail = `abre ${i === 1 ? 'mañana' : `el ${DAY_NAMES[d]}`} a las ${HOURS[d][0]}`;
+        detail = i === 1 ? t('abre mañana a las {h}', { h: HOURS[d][0] }) : t('abre el {d} a las {h}', { d: t(DAY_NAMES[d]), h: HOURS[d][0] });
         break;
       }
     }
   }
-  return { open: false, todayIdx: day, label: 'Cerrado', slot: slotText(today), detail };
+  return { open: false, todayIdx: day, label: t('Cerrado'), slot: slotText(today, t), detail };
 }
 
 /* Se recalcula cada 30 s para que cambie solo al abrir/cerrar. */
 export function useOpenStatus() {
-  const [status, setStatus] = useState(() => getOpenStatus());
+  const t = useT();
+  const { HOURS } = useSiteContent(); // se recalcula si cambian los horarios
+  const [status, setStatus] = useState(() => getOpenStatus(new Date(), t));
   useEffect(() => {
-    const id = setInterval(() => setStatus(getOpenStatus()), 30000);
+    setStatus(getOpenStatus(new Date(), t));
+    const id = setInterval(() => setStatus(getOpenStatus(new Date(), t)), 30000);
     return () => clearInterval(id);
-  }, []);
+  }, [t, HOURS]);
   return status;
 }

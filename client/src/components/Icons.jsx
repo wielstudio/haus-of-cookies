@@ -25,6 +25,14 @@ export function CookieIcon(props) {
   );
 }
 
+export function CoffeeIcon(props) {
+  return (
+    <Icon {...props}>
+      <><g fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4 10h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Z"/><path d="M17 11.5h1.2a2.6 2.6 0 0 1 0 5.2H16.6"/><path d="M8 3.5c-.9 1-.9 2 0 3M12 3.5c-.9 1-.9 2 0 3"/></g></>
+    </Icon>
+  );
+}
+
 export function InstagramIcon(props) {
   return (
     <Icon {...props}>
@@ -78,6 +86,11 @@ export function MercadoPagoIcon({ size = 24, className = '', colored = false }) 
 
 export function PedidosYaIcon({ size = 24, className = '', colored = false }) {
   return <BrandMark src="/icons/pedidosya.svg" size={size} className={className} colored={colored} />;
+}
+
+/* Rappi monocromo (toma el color del texto, como el resto de los íconos de los botones) */
+export function RappiMonoIcon({ size = 24, className = '' }) {
+  return <BrandMark src="/icons/rappi-mark.svg" size={size} className={className} colored={false} />;
 }
 
 export function SnowflakeIcon(props) {
@@ -190,6 +203,27 @@ export function PinIcon(props) {
     <Icon {...props}>
       <path fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" />
       <circle cx="12" cy="9.5" r="2.4" fill="currentColor" />
+    </Icon>
+  );
+}
+
+export function QrIcon(props) {
+  return (
+    <Icon {...props}>
+      <g fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round">
+        <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1" />
+        <rect x="14" y="3.5" width="6.5" height="6.5" rx="1" />
+        <rect x="3.5" y="14" width="6.5" height="6.5" rx="1" />
+      </g>
+      <g fill="currentColor">
+        <rect x="5.7" y="5.7" width="2.1" height="2.1" />
+        <rect x="16.2" y="5.7" width="2.1" height="2.1" />
+        <rect x="5.7" y="16.2" width="2.1" height="2.1" />
+        <rect x="14" y="14" width="2.4" height="2.4" />
+        <rect x="18.1" y="14" width="2.4" height="2.4" />
+        <rect x="14" y="18.1" width="2.4" height="2.4" />
+        <rect x="18.1" y="18.1" width="2.4" height="2.4" />
+      </g>
     </Icon>
   );
 }

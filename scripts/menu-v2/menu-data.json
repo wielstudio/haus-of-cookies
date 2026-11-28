@@ -1,0 +1,93 @@
+{
+  "_ayuda": "Editá solo este archivo (precios, nombres, descripciones) y corré: python scripts/menu-v2/build.py",
+  "mes": "Noviembre 2026",
+  "contacto": {
+    "web": "hausofcookies.com.ar",
+    "instagram": "@hausofcookies.ar",
+    "whatsapp": "+54 9 11 3051-5801",
+    "direccion": "Almagro, Buenos Aires",
+    "horario": "Lunes a domingo de 13 a 20 hs · Cerrado los miércoles",
+    "canales": "PedidosYa · Rappi · Mercado Pago"
+  },
+  "cookies": [
+    {
+      "id": "clasicas", "tema": "pink", "titulo": "Cookies Clásicas",
+      "precio": "$5500", "nota": "Clásicas Especiales $6500",
+      "items": [
+        {"n": "Choco Chips", "d": "Vainilla con trozos de chocolate con leche", "img": "04-cookie-choco-chips.webp"},
+        {"n": "Red Velvet", "d": "Red velvet con trozos de chocolate blanco", "img": "06-cookie-red-velvet.webp"},
+        {"n": "Cinnamon Roll", "d": "Canela con frosting de queso crema", "img": "09-cookie-cinnamon-roll.webp"},
+        {"n": "Chocolate", "d": "Chocolate con trozos de chocolate con leche", "img": "05-cookie-chocolate.webp"},
+        {"n": "Classic Oreo", "d": "Trozos de Oreo, chocolate con leche y blanco", "img": "08-cookie-classic-oreo.webp"},
+        {"n": "Lemon Pie", "d": "Vainilla con centro de pie de lima y merenguitos", "img": "10-cookie-lemon-pie.webp"},
+        {"n": "Classic Pistacho", "d": "Vainilla con pistacho y chocolate blanco", "img": "07-cookie-classic-pistacho.webp", "p": "$6500"},
+        {"n": "Choco Tiramisú", "d": "Chocolate con centro de crema de café", "img": "02-cookie-choco-tiramisu.webp", "p": "$6500"},
+        {"n": "Classic Kinder", "d": "Vainilla y avellanas con chocolate con leche y blanco", "img": "03-cookie-classic-kinder.webp", "p": "$6500"}
+      ]
+    },
+    {
+      "id": "rellenas", "tema": "cream", "titulo": "Cookies Rellenas",
+      "precio": "$7500", "nota": "Todas al mismo precio",
+      "items": [
+        {"n": "Nutella", "d": "Vainilla con chocolate con leche, relleno de Nutella", "img": "12-cookie-nutella.webp"},
+        {"n": "Red Velvet Nutella", "d": "Red velvet con chocolate con leche, relleno de Nutella", "img": "11-cookie-red-velvet-nutella.webp"},
+        {"n": "Red Velvet Rellena", "d": "Red velvet con chocolate blanco, rellena de frosting de queso crema", "img": "17-cookie-red-velvet-rellena.webp"},
+        {"n": "Chocotorta", "d": "Chocolate con chocolate con leche, rellena de crema chocotorta", "img": "15-cookie-chocotorta.webp"},
+        {"n": "Oreo Rellena", "d": "Vainilla con Oreo y chocolate, rellena de crema de Oreo", "img": "14-cookie-oreo-chocoblanco.webp"},
+        {"n": "Choco Volcán", "d": "Chocolate con chocolate con leche, rellena de crema de chocolate semiamargo", "img": "16-cookie-choco-volcan.webp"},
+        {"n": "Dulce De Leche", "d": "Vainilla con chocolate con leche, rellena de dulce de leche", "img": "13-cookie-dulce-de-leche.webp"}
+      ]
+    },
+    {
+      "id": "deluxe", "tema": "brown", "titulo": "Cookies Deluxe",
+      "precio": "$8500", "nota": "Las más especiales de la casa",
+      "items": [
+        {"n": "Ferrero Duo", "d": "Vainilla y chocolate, rellena de Ferrero Rocher y Nutella", "img": "21-cookie-ferrero-duo.webp"},
+        {"n": "Pistacho Rellena", "d": "Vainilla con pistacho y chocolate blanco, rellena de crema de pistacho", "img": "19-cookie-pistacho-rellena.webp"},
+        {"n": "Kinder Rellena", "d": "Vainilla y avellanas, rellena de crema de avellanas", "img": "18-cookie-kinder.webp"},
+        {"n": "Choco Dubai", "d": "Chocolate, rellena de crema de pistacho y kadaif crocante", "img": "20-cookie-choco-dubai.webp"}
+      ]
+    },
+    {
+      "id": "brookie", "tema": "yellow", "titulo": "Brookie",
+      "precio": "$7000", "nota": "",
+      "items": [
+        {"n": "Brookie", "d": "Brownie artesanal marmoleado con trozos de galleta choco chips", "img": "01-brookie.webp"}
+      ]
+    }
+  ],
+  "combos": [
+    {"n": "Clásico", "p": "$32300", "d": "Seis cookies clásicas a elección", "nota": "Sólo una especial"},
+    {"n": "Relleno", "p": "$42700", "d": "Seis cookies rellenas a elección"},
+    {"n": "Deluxe", "p": "$32300", "d": "Cuatro cookies deluxe a elección"},
+    {"n": "Mix", "p": "$37000", "d": "Tres clásicas y tres rellenas a elección", "nota": "Clásicas especiales no incluidas"}
+  ],
+  "clasicas_especiales": "Classic Pistacho · Choco Tiramisú · Classic Kinder",
+  "cafe_cookie": {
+    "cafes": "Espresso, Americano, Cortado, Cappuccino o Café con Leche",
+    "items": [
+      {"n": "Cookie Clásica", "p": "$8500"},
+      {"n": "Clásica Especial", "p": "$9500"},
+      {"n": "Cookie Rellena", "p": "$10500"},
+      {"n": "Cookie Deluxe", "p": "$11500"}
+    ]
+  },
+  "cafes": [
+    {"n": "Espresso", "p": "$3000"},
+    {"n": "Americano", "p": "$3000"},
+    {"n": "Cortado", "p": "$4000"},
+    {"n": "Café con Leche", "p": "$4000"},
+    {"n": "Cappuccino", "p": "$4000"},
+    {"n": "Mocaccino", "p": "$4500"},
+    {"n": "Latte", "p": "$5000"},
+    {"n": "Latte Vainilla", "p": "$6000"},
+    {"n": "Latte Caramelo", "p": "$6000"},
+    {"n": "Latte Pistacho", "p": "$6000"},
+    {"n": "Latte Avellana", "p": "$6000"}
+  ],
+  "bebidas": [
+    {"n": "Gaseosas", "p": "$2500"},
+    {"n": "Agua Levité", "p": "$2100"},
+    {"n": "Agua Mineral", "p": "$2000"}
+  ]
+}

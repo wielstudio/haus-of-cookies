@@ -1,18 +1,29 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Fragment } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { LINKS, MENU_CATEGORIES } from '../data/hausData';
+import { useSiteContent } from '../content/siteContent';
 import { CrumbsSvg, FrostingSwirlSvg } from './BrandDecor';
-import { PromosIcon } from './Icons';
+import { CoffeeIcon, CookieIcon, PromosIcon } from './Icons';
 import PdfButton from './PdfButton';
+import QrButton from './QrModal';
+import WhatsAppLabel from './WhatsAppLabel';
+import CookieDetailModal from './CookieDetailModal';
+import CartStepper from './CartStepper';
+import { useT } from '../i18n/I18nProvider';
+import { getExternalLinkProps } from '../utils/appDeepLink';
 
-const VALID_TABS = new Set(['all', 'promos', ...MENU_CATEGORIES.map((c) => c.id)]);
 
 export default function CookieMenu() {
+  const { LINKS } = useSiteContent();
+  const t = useT();
+  const { MENU_CATEGORIES } = useSiteContent();
+  const VALID_TABS = new Set(['all', 'promos', ...MENU_CATEGORIES.map((c) => c.id)]);
   const [searchParams, setSearchParams] = useSearchParams();
   const initialCat = searchParams.get('cat');
   const [activeTab, setActiveTab] = useState(
     initialCat && VALID_TABS.has(initialCat) ? initialCat : 'all'
   );
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [sort, setSort] = useState('default'); // default | asc (menor a mayor) | desc (mayor a menor)
 
   useEffect(() => {
     const paramCat = searchParams.get('cat');
@@ -39,27 +50,48 @@ export default function CookieMenu() {
         ? MENU_CATEGORIES.filter((cat) => cat.isPromo)
         : MENU_CATEGORIES.filter((cat) => cat.id === activeTab);
 
+  // Orden por precio: dentro de cada categoría (y de cada subtítulo, como Cafetería / Bebidas)
+  const priceOf = (item) => Number(String(item.price).replace(/\D/g, '')) || 0;
+  const sortedCategories =
+    sort === 'default'
+      ? visibleCategories
+      : visibleCategories.map((cat) => {
+          const groups = [...new Set(cat.items.map((i) => i.group || ''))];
+          const items = cat.items
+            .map((item, idx) => ({ item, idx }))
+            .sort(
+              (a, b) =>
+                groups.indexOf(a.item.group || '') - groups.indexOf(b.item.group || '') ||
+                (sort === 'asc' ? priceOf(a.item) - priceOf(b.item) : priceOf(b.item) - priceOf(a.item)) ||
+                a.idx - b.idx
+            )
+            .map(({ item }) => item);
+          return { ...cat, items };
+        });
+
   return (
     <section id="nuestras-cookies" className="menu-section">
       <div className="container">
         <div className="menu-header reveal reveal-up">
           <div>
-            <span className="eyebrow">Menú Noviembre 2026</span>
-            <h1 className="section-title">Nuestras Cookies y Carta</h1>
-            <FrostingSwirlSvg className="menu-swirl" />
+            <span className="eyebrow">{t("Menú Noviembre 2026")}</span>
+            <h1 className="section-title">{t("Nuestras Cookies y Carta")}</h1>
             <div className="menu-header-actions">
               <PdfButton />
+              <PdfButton className="btn btn-cream" label="Full Menu" docId="full" />
+              <PdfButton className="btn btn-cream" label="Menú V3" docId="v3" />
+              <QrButton className="btn btn-cream" label="Ver QR" />
             </div>
           </div>
 
-          <div className="menu-filters" role="group" aria-label="Filtrar categorías del menú">
+          <div className="menu-filters" role="group" aria-label={t("Filtrar categorías del menú")}>
             <button
               type="button"
               className="filter-btn"
               aria-pressed={activeTab === 'all'}
               onClick={() => selectTab('all')}
             >
-              Todo el Menú
+              {t("Todo el Menú")}
             </button>
             <button
               type="button"
@@ -78,17 +110,32 @@ export default function CookieMenu() {
                 aria-pressed={activeTab === cat.id}
                 onClick={() => selectTab(cat.id)}
               >
-                {cat.title}
+                {cat.id === 'cafes-bebidas' ? <CoffeeIcon size={16} /> : <CookieIcon size={16} />}
+                {t(cat.title)}
               </button>
             ))}
           </div>
         </div>
 
+        <div className="menu-sort reveal reveal-up" role="group" aria-label={t('Ordenar por precio')}>
+          <span className="menu-sort-label">{t('Ordenar por precio')}</span>
+          {[
+            ['default', 'Orden del menú'],
+            ['asc', 'Menor a mayor'],
+            ['desc', 'Mayor a menor'],
+          ].map(([id, label]) => (
+            <button key={id} type="button" className="filter-btn menu-sort-btn" aria-pressed={sort === id} onClick={() => setSort(id)}>
+              {id === 'asc' && <span aria-hidden="true">↑ </span>}
+              {id === 'desc' && <span aria-hidden="true">↓ </span>}
+              {t(label)}
+            </button>
+          ))}
+        </div>
+
         <div className="menu-savings-banner reveal reveal-up" role="note">
           <PromosIcon size={18} className="menu-savings-icon" />
           <p>
-            <strong>Precios directos de mostrador y WhatsApp:</strong> pidiendo directo al local
-            ahorrás hasta un <strong>30% de comisión</strong> frente a las apps de delivery.
+            <strong>{t("Precios directos de mostrador y WhatsApp:")}</strong> {t("pidiendo directo al local ahorrás hasta un")} <strong>{t("30% de comisión")}</strong> {t("frente a las apps de delivery.")}
           </p>
           <a
             href={LINKS.whatsapp}
@@ -96,19 +143,19 @@ export default function CookieMenu() {
             rel="noopener noreferrer"
             className="menu-savings-cta"
           >
-            Pedir directo →
+            {t("Pedir directo →")}
           </a>
         </div>
 
         <div className="menu-categories-stack">
-          {visibleCategories.map((cat) => (
+          {sortedCategories.map((cat) => (
             <section key={cat.id} className="menu-category-block" aria-labelledby={`cat-${cat.id}`}>
               <div className="menu-category-head">
                 <div>
                   <h3 id={`cat-${cat.id}`} className="menu-category-title">
-                    {cat.title}
+                    {t(cat.title)}
                   </h3>
-                  <p className="menu-category-sub">{cat.subtitle}</p>
+                  <p className="menu-category-sub">{t(cat.subtitle)}</p>
                 </div>
 
                 <a
@@ -117,7 +164,7 @@ export default function CookieMenu() {
                   rel="noopener noreferrer"
                   className="btn btn-primary menu-cat-cta"
                 >
-                  Pedir por WhatsApp →
+                  <WhatsAppLabel>{t("Pedir por WhatsApp →")}</WhatsAppLabel>
                 </a>
               </div>
 
@@ -126,7 +173,7 @@ export default function CookieMenu() {
                   <div className="menu-category-photo">
                     <img
                       src={cat.image}
-                      alt={cat.imageAlt}
+                      alt={t(cat.imageAlt)}
                       loading="lazy"
                       style={{ objectPosition: cat.imagePosition || '50% 50%' }}
                     />
@@ -134,27 +181,45 @@ export default function CookieMenu() {
                 )}
 
                 <ul className="menu-list">
-                  {cat.items.map((item) => (
-                    <li key={item.name} className={`menu-row ${item.image ? 'has-thumb' : ''}`}>
-                      <div className="menu-row-left">
-                        {item.image && (
-                          <div className="menu-row-thumb">
-                            <img src={item.image} alt={item.name} loading="lazy" />
-                          </div>
+                  {cat.items.map((item, idx) => {
+                    const prevGroup = idx > 0 ? cat.items[idx - 1].group : undefined;
+                    const showGroup = item.group && item.group !== prevGroup;
+                    return (
+                      <Fragment key={item.id || item.name}>
+                        {showGroup && (
+                          <li className="menu-subgroup" aria-hidden="false">
+                            <h4>{t(item.group)}</h4>
+                          </li>
                         )}
-                        <div className="menu-row-info">
-                          <div className="menu-row-title-wrap">
-                            <span className="menu-row-name">{item.name}</span>
-                            {item.meta && <span className="menu-row-meta">{item.meta}</span>}
-                          </div>
-                          {item.description && (
-                            <p className="menu-row-desc">{item.description}</p>
+                      <li
+                        className={`menu-row is-clickable ${item.image ? 'has-thumb' : ''}`}
+                        onClick={() => setSelectedProduct({ item, category: cat })}
+                      >
+                        <div className="menu-row-left">
+                          {item.image && (
+                            <div className="menu-row-thumb">
+                              <img src={item.image} alt={t(item.name)} loading="lazy" />
+                            </div>
                           )}
+                          <div className="menu-row-info">
+                            <div className="menu-row-title-wrap">
+                              <span className="menu-row-name">{t(item.name)}</span>
+                              {item.meta && <span className="menu-row-meta">{t(item.meta)}</span>}
+                            </div>
+                            {item.description && (
+                              <p className="menu-row-desc">{t(item.description)}</p>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                      <span className="menu-row-price">{item.price}</span>
-                    </li>
-                  ))}
+
+                        <div className="menu-row-right">
+                          <span className="menu-row-price">{item.price}</span>
+                          <CartStepper item={item} category={cat} />
+                        </div>
+                      </li>
+                      </Fragment>
+                    );
+                  })}
                 </ul>
               </div>
             </section>
@@ -165,12 +230,14 @@ export default function CookieMenu() {
           <div className="menu-docs-copy">
             <CrumbsSvg />
             <div>
-              <h3 className="menu-docs-title">Cartas completas en PDF y PedidosYa</h3>
-              <p>Descargá la lista completa o hacé tu pedido por tu canal favorito.</p>
+              <h3 className="menu-docs-title">{t("Cartas completas en PDF y PedidosYa")}</h3>
+              <p>{t("Descargá la lista completa o hacé tu pedido por tu canal favorito.")}</p>
             </div>
           </div>
 
           <div className="menu-docs-links">
+            <PdfButton className="doc-link" label="Full Menu — Haus of Cookies (Nuevo diseño).pdf" docId="full" />
+            <PdfButton className="doc-link" label="Menú V3 — réplica exacta del original.pdf" docId="v3" />
             <PdfButton className="doc-link" label="Menú Haus Of Cookies Noviembre 2026 precios.pdf" />
             <a
               href={LINKS.menuWeb}
@@ -178,19 +245,23 @@ export default function CookieMenu() {
               rel="noopener noreferrer"
               className="doc-link"
             >
-              Menú Bebidas y Café Noviembre.pdf
+              {t("Menú Bebidas y Café Noviembre.pdf")}
             </a>
             <a
-              href={LINKS.pedidosYa}
-              target="_blank"
-              rel="noopener noreferrer"
+              {...getExternalLinkProps(LINKS.pedidosYa)}
               className="doc-link"
             >
-              Pedir en PedidosYa
+              {t("Pedir en PedidosYa")}
             </a>
           </div>
         </div>
       </div>
+
+      <CookieDetailModal
+        item={selectedProduct?.item}
+        category={selectedProduct?.category}
+        onClose={() => setSelectedProduct(null)}
+      />
     </section>
   );
 }

@@ -1,8 +1,12 @@
 import { useState } from 'react';
-import { FAQS, LINKS } from '../data/hausData';
+import { useSiteContent } from '../content/siteContent';
+import { useT } from '../i18n/I18nProvider';
 
 export default function FaqSection() {
-  const [openId, setOpenId] = useState(FAQS[0].id);
+  const { LINKS } = useSiteContent();
+  const t = useT();
+  const { FAQS } = useSiteContent();
+  const [openId, setOpenId] = useState(FAQS[0]?.id);
 
   const toggle = (id) => {
     setOpenId((prev) => (prev === id ? null : id));
@@ -12,10 +16,10 @@ export default function FaqSection() {
     <section id="preguntas-frecuentes" className="faq-section">
       <div className="container faq-layout">
         <div className="reveal">
-          <span className="eyebrow">Preguntas Frecuentes</span>
-          <h2 className="section-title">Todo lo que necesitás saber antes de pedir</h2>
+          <span className="eyebrow">{t("Preguntas Frecuentes")}</span>
+          <h2 className="section-title">{t("Todo lo que necesitás saber antes de pedir")}</h2>
           <p style={{ marginTop: '1rem', maxWidth: '38ch' }}>
-            ¿Tenés alguna otra consulta? Escribinos directo por WhatsApp y te respondemos al toque.
+            {t("¿Tenés alguna otra consulta? Escribinos directo por WhatsApp y te respondemos al toque.")}
           </p>
           <div style={{ marginTop: '1.5rem' }}>
             <a
@@ -24,7 +28,7 @@ export default function FaqSection() {
               rel="noopener noreferrer"
               className="btn btn-primary"
             >
-              Consultar por WhatsApp
+              {t("Consultar por WhatsApp")}
             </a>
           </div>
         </div>
@@ -45,7 +49,7 @@ export default function FaqSection() {
                   aria-controls={panelId}
                   onClick={() => toggle(faq.id)}
                 >
-                  <span>{faq.question}</span>
+                  <span>{t(faq.question)}</span>
                   <span className="faq-icon" aria-hidden="true">
                     +
                   </span>
@@ -58,7 +62,7 @@ export default function FaqSection() {
                   className="faq-panel"
                 >
                   <div className="faq-panel-inner">
-                    <p>{faq.answer}</p>
+                    <p>{t(faq.answer)}</p>
                   </div>
                 </div>
               </div>

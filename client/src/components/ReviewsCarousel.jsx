@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { REVIEW_PLATFORMS, REVIEW_SUMMARY, REVIEWS } from '../data/reviewsData';
 import { PlatformLogo, StarIcon } from './Icons';
+import { useT } from '../i18n/I18nProvider';
+import { getExternalLinkProps } from '../utils/appDeepLink';
 
 const LOOP_REVIEWS = [...REVIEWS, ...REVIEWS];
 
@@ -10,7 +12,11 @@ function getInitials(name) {
   return `${parts[0][0] || ''}${parts[1][0] || ''}`.toUpperCase();
 }
 
+/* Cada cuánto cambia sola la reseña, en milisegundos. 0 = no se mueve sola. */
+const REVIEWS_INTERVAL_MS = 20000;
+
 export default function ReviewsCarousel() {
+  const t = useT();
   const viewportRef = useRef(null);
   const trackRef = useRef(null);
 
@@ -74,45 +80,46 @@ export default function ReviewsCarousel() {
     };
   }, [measure]);
 
-  useEffect(() => {
-    if (reducedMotion) return;
+  /* Mueve el carrusel una reseña. Al pasar el final de la primera copia se reubica sin transición
+     (la segunda copia es idéntica), así el bucle no se nota. */
+  const slide = useCallback(
+    (direction) => {
+      const track = trackRef.current;
+      if (!track) return;
+      const raw = offsetRef.current - direction * stepWidthRef.current;
 
-    const step = (ts) => {
-      if (!lastTsRef.current) lastTsRef.current = ts;
-      const dt = Math.min(48, ts - lastTsRef.current);
-      lastTsRef.current = ts;
-
-      if (!pausedRef.current && !dragRef.current.active && halfWidthRef.current > 0) {
-        const speedPxPerMs = halfWidthRef.current / 42000;
-        offsetRef.current = wrapOffset(offsetRef.current - speedPxPerMs * dt);
-        applyTransform(offsetRef.current);
+      if (!reducedMotion) {
+        track.style.transition = 'transform 650ms cubic-bezier(0.22, 1, 0.36, 1)';
       }
+      offsetRef.current = raw;
+      applyTransform(raw);
 
-      rafRef.current = window.requestAnimationFrame(step);
-    };
+      window.setTimeout(
+        () => {
+          if (!trackRef.current) return;
+          trackRef.current.style.transition = 'none';
+          offsetRef.current = wrapOffset(offsetRef.current);
+          applyTransform(offsetRef.current);
+        },
+        reducedMotion ? 0 : 680
+      );
+    },
+    [applyTransform, reducedMotion, wrapOffset]
+  );
 
-    rafRef.current = window.requestAnimationFrame(step);
-    return () => {
-      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
-      lastTsRef.current = 0;
-    };
-  }, [reducedMotion, applyTransform, wrapOffset]);
+  /* Cambia sola de reseña cada REVIEWS_INTERVAL_MS (0 = quieta). En pausa con el mouse encima o al arrastrar. */
+  useEffect(() => {
+    if (!REVIEWS_INTERVAL_MS) return undefined;
+    const id = window.setInterval(() => {
+      if (pausedRef.current || dragRef.current.active || document.hidden) return;
+      slide(1);
+    }, REVIEWS_INTERVAL_MS);
+    return () => window.clearInterval(id);
+  }, [slide]);
 
   const nudgeBy = (direction) => {
-    const track = trackRef.current;
-    if (!track) return;
     pausedRef.current = true;
-    const target = wrapOffset(offsetRef.current - direction * stepWidthRef.current);
-
-    if (!reducedMotion) {
-      track.style.transition = 'transform 520ms cubic-bezier(0.22, 1, 0.36, 1)';
-      window.setTimeout(() => {
-        if (trackRef.current) trackRef.current.style.transition = 'none';
-      }, 540);
-    }
-
-    offsetRef.current = target;
-    applyTransform(target);
+    slide(direction);
   };
 
   const onPointerDown = (e) => {
@@ -159,7 +166,7 @@ export default function ReviewsCarousel() {
       id="resenas"
       className="reviews-section"
       aria-roledescription="carrusel"
-      aria-label="Reseñas de clientes"
+      aria-label={t("Reseñas de clientes")}
       onMouseEnter={() => {
         pausedRef.current = true;
       }}
@@ -177,14 +184,14 @@ export default function ReviewsCarousel() {
       <div className="container">
         <div className="reviews-header reveal reveal-up">
           <div>
-            <h2 className="section-title">Lo que dicen los que las probaron</h2>
+            <h2 className="section-title">{t("Lo que dicen los que las probaron")}</h2>
           </div>
 
           <div className="carousel-controls">
             <button
               type="button"
               className="carousel-btn"
-              aria-label="Ver reseña anterior"
+              aria-label={t("Ver reseña anterior")}
               onClick={() => nudgeBy(-1)}
             >
               ←
@@ -192,7 +199,7 @@ export default function ReviewsCarousel() {
             <button
               type="button"
               className="carousel-btn"
-              aria-label="Ver reseña siguiente"
+              aria-label={t("Ver reseña siguiente")}
               onClick={() => nudgeBy(1)}
             >
               →
@@ -204,13 +211,13 @@ export default function ReviewsCarousel() {
           <div className="reviews-total-card">
             <span className="reviews-total-score">{REVIEW_SUMMARY.averageExact}</span>
             <div className="reviews-total-meta">
-              <div className="reviews-stars" aria-label={`${REVIEW_SUMMARY.averageExact} de 5 estrellas`}>
+              <div className="reviews-stars" aria-label={t('{a} de 5 estrellas', { a: REVIEW_SUMMARY.averageExact })}>
                 {[1, 2, 3, 4, 5].map((n) => (
                   <StarIcon key={n} size={14} filled />
                 ))}
               </div>
               <span className="reviews-total-count">
-                <strong>{REVIEW_SUMMARY.totalCount} opiniones</strong> acumuladas
+                <strong>{t('{n} opiniones', { n: REVIEW_SUMMARY.totalCount })}</strong> {t('acumuladas')}
               </span>
             </div>
           </div>
@@ -219,11 +226,9 @@ export default function ReviewsCarousel() {
             {Object.values(REVIEW_PLATFORMS).map((plat) => (
               <a
                 key={plat.id}
-                href={plat.url}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...getExternalLinkProps(plat.url)}
                 className="reviews-platform-chip"
-                aria-label={`${plat.name}: ${plat.rating} estrellas en ${plat.count} opiniones`}
+                aria-label={t('{name}: {rating} estrellas en {count} opiniones', { name: plat.name, rating: plat.rating, count: plat.count })}
               >
                 <PlatformLogo platform={plat.id} size={18} />
                 <span className="reviews-platform-name">{plat.name}</span>
@@ -243,7 +248,7 @@ export default function ReviewsCarousel() {
         className={`slider-viewport reviews-viewport ${isDragging ? 'is-dragging' : ''}`}
         tabIndex={0}
         role="region"
-        aria-label="Carrusel de reseñas de clientes"
+        aria-label={t("Carrusel de reseñas de clientes")}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -263,7 +268,7 @@ export default function ReviewsCarousel() {
                 <div className="review-card-top">
                   <div
                     className="reviews-stars"
-                    aria-label={`${review.stars} de 5 estrellas`}
+                    aria-label={t('{a} de 5 estrellas', { a: review.stars })}
                   >
                     {[1, 2, 3, 4, 5].map((n) => (
                       <StarIcon key={n} size={15} filled={n <= review.stars} />
@@ -284,7 +289,7 @@ export default function ReviewsCarousel() {
                   </span>
                   <div className="review-author-meta">
                     <strong className="review-author-name">{review.author}</strong>
-                    <span className="review-date">{review.date}</span>
+                    <span className="review-date">{t(review.date)}</span>
                   </div>
                 </div>
               </article>
