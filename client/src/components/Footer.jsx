@@ -1,4 +1,5 @@
 import { LINKS, NAV_ITEMS } from '../data/hausData';
+import { CookieChipSvg } from './BrandDecor';
 
 export default function Footer() {
   return (
@@ -16,6 +17,7 @@ export default function Footer() {
                 <p className="footer-brand-name">Haus of Cookies</p>
                 <p className="footer-brand-sub">Cookies artesanales</p>
               </div>
+              <CookieChipSvg size={38} className="footer-cookie-svg" />
             </div>
             <p>Cocinadas en el día, decoradas en el momento, listas para vos 🍪</p>
             <div>

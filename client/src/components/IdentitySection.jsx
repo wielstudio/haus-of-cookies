@@ -1,11 +1,15 @@
 import { LINKS } from '../data/hausData';
+import { BakedDailyBadgeSvg, SparkleStarSvg } from './BrandDecor';
 
 export default function IdentitySection() {
   return (
     <section id="identidad" className="identity-section">
       <div className="container identity-grid">
         <div className="identity-copy reveal reveal-left">
-          <span className="eyebrow">Haus of Cookies • Artesanales</span>
+          <span className="eyebrow">
+            <SparkleStarSvg size={16} color="#B8446C" />
+            Haus of Cookies • Artesanales
+          </span>
           <h2 className="identity-headline">
             Cocinadas en el día, <em>decoradas en el momento</em>, listas para vos.
           </h2>
@@ -52,8 +56,8 @@ export default function IdentitySection() {
               style={{ objectPosition: '50% 45%' }}
             />
           </div>
-          <div className="identity-badge" aria-hidden="true">
-            <img src="/images/logo-hoc.jpg" alt="" />
+          <div className="identity-sticker" aria-hidden="true">
+            <BakedDailyBadgeSvg />
           </div>
         </div>
       </div>

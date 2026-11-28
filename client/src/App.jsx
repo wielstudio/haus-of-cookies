@@ -4,7 +4,6 @@ import Hero from './components/Hero';
 import IdentitySection from './components/IdentitySection';
 import FeaturedCarousel from './components/FeaturedCarousel';
 import CookieMenu from './components/CookieMenu';
-import EditorialGalleryCarousel from './components/EditorialGalleryCarousel';
 import RecalentaSection from './components/RecalentaSection';
 import FaqSection from './components/FaqSection';
 import LocationSection from './components/LocationSection';
@@ -49,7 +48,6 @@ export default function App() {
         <IdentitySection />
         <FeaturedCarousel />
         <CookieMenu />
-        <EditorialGalleryCarousel />
         <RecalentaSection />
         <FaqSection />
         <LocationSection />

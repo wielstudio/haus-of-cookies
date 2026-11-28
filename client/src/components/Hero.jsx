@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { LINKS } from '../data/hausData';
+import { SparkleStarSvg } from './BrandDecor';
 
 export default function Hero() {
   const bgRef = useRef(null);
@@ -28,6 +29,8 @@ export default function Hero() {
 
       <div className="hero-content">
         <div className="hero-brand-stage">
+          <SparkleStarSvg className="hero-sparkle hero-sparkle-1" size={26} color="#F6DFA4" />
+          <SparkleStarSvg className="hero-sparkle hero-sparkle-2" size={20} color="#F8CAD9" />
           <h1 className="hero-logo-wrap">
             <img
               src="/images/logo-haus.png"
@@ -52,7 +55,7 @@ export default function Hero() {
               Pedí tus Cookies
             </a>
             <a href="#nuestras-cookies" className="btn btn-outline">
-              Ver Nuestras Cookies
+              Ver Menú y Precios
             </a>
           </div>
         </div>
