@@ -72,7 +72,7 @@ export default function FeaturedCarousel() {
     };
   }, [measure]);
 
-  // Continuous slow marquee loop (~28 seconds per full cycle)
+  // Continuous slow marquee loop (~56 seconds per full cycle)
   useEffect(() => {
     if (reducedMotion) return;
 
@@ -82,7 +82,7 @@ export default function FeaturedCarousel() {
       lastTsRef.current = ts;
 
       if (!pausedRef.current && !dragRef.current.active && halfWidthRef.current > 0) {
-        const speedPxPerMs = halfWidthRef.current / 28000;
+        const speedPxPerMs = halfWidthRef.current / 56000;
         offsetRef.current = wrapOffset(offsetRef.current - speedPxPerMs * dt);
         applyTransform(offsetRef.current);
       }

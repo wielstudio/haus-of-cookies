@@ -102,7 +102,11 @@ export default function CookieMenu() {
 
         <div className="menu-categories-stack">
           {visibleCategories.map((cat) => (
-            <section key={cat.id} className="menu-category-block" aria-labelledby={`cat-${cat.id}`}>
+            <section
+              key={cat.id}
+              className="menu-category-block reveal reveal-up"
+              aria-labelledby={`cat-${cat.id}`}
+            >
               <div className="menu-category-head">
                 <div>
                   <h3 id={`cat-${cat.id}`} className="menu-category-title">
