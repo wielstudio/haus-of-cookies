@@ -1,0 +1,61 @@
+/* ==========================================================================
+   HAUS OF COOKIES — Design Tokens
+   Editá acá colores, tipografías, espaciados, radios, sombras y transiciones.
+   ========================================================================== */
+
+:root {
+  /* Paleta de marca */
+  --color-cream: #fdf6ea;
+  --color-cream-warm: #f7e8cc;
+  --color-butter: #f6dfa4;
+  --color-pink-pastel: #f8cad9;
+  --color-pink-bubble: #f2a9c4;
+  --color-rose-deep: #b8446c;
+  --color-rose-dark: #8e2e51;
+  --color-chocolate: #3a2116;
+  --color-chocolate-dark: #24130c;
+  --color-chocolate-soft: #5c3928;
+  --color-caramel: #b66832;
+  --color-caramel-soft: #f0d7be;
+  --color-white-warm: #fffaf2;
+
+  /* Tipografías */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'Poppins', 'Lato', system-ui, -apple-system, sans-serif;
+  --font-body: 'Lato', 'Poppins', system-ui, -apple-system, sans-serif;
+
+  /* Escala tipográfica fluida */
+  --text-xs: clamp(0.78rem, 0.74rem + 0.2vw, 0.875rem);
+  --text-sm: clamp(0.88rem, 0.84rem + 0.2vw, 0.98rem);
+  --text-base: clamp(1rem, 0.96rem + 0.25vw, 1.1rem);
+  --text-lg: clamp(1.12rem, 1.04rem + 0.45vw, 1.35rem);
+  --text-xl: clamp(1.38rem, 1.2rem + 0.8vw, 1.85rem);
+  --text-2xl: clamp(1.95rem, 1.55rem + 2vw, 3.05rem);
+  --text-3xl: clamp(2.25rem, 1.7rem + 2.8vw, 4rem);
+
+  /* Espaciados */
+  --space-xs: 0.5rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2.5rem;
+  --space-xl: 4rem;
+  --space-2xl: clamp(4.25rem, 7vw, 7rem);
+  --container-max: 1260px;
+
+  /* Radios */
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+
+  /* Sombras cálidas */
+  --shadow-soft: 0 10px 30px rgba(58, 33, 22, 0.08);
+  --shadow-card: 0 18px 40px rgba(58, 33, 22, 0.13);
+  --shadow-glow-pink: 0 14px 44px rgba(242, 169, 196, 0.5);
+
+  /* Transiciones */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 210ms var(--ease-out);
+  --transition-med: 420ms var(--ease-out);
+  --transition-slow: 680ms var(--ease-out);
+}
