@@ -82,7 +82,7 @@ export default function FeaturedCarousel() {
     };
   }, [measure]);
 
-  // Continuous slow marquee loop (~28 seconds per full cycle)
+  // Continuous slow marquee loop (~56 seconds per full cycle)
   useEffect(() => {
     if (reducedMotion) return;
 

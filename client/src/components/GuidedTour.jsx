@@ -11,7 +11,7 @@ import CookieMascot from './CookieMascot';
    El carrito del visitante se guarda al empezar y se restaura al terminar (o al salir). */
 
 /* Duración aproximada en segundos (para el texto del botón: "Recorrido (1 min)"). */
-export const TOUR_SECONDS = 80;
+export const TOUR_SECONDS = 72;
 export const tourMinutes = () => Math.max(1, Math.round(TOUR_SECONDS / 60));
 
 const TourContext = createContext({ start: () => {}, running: false });
@@ -76,7 +76,7 @@ export function TourProvider({ children }) {
       const say = async (text, hold) => {
         const s = tRef.current(text);
         patch({ caption: s });
-        await wait(hold ?? Math.min(6500, Math.max(2600, s.length * 62)));
+        await wait(hold ?? Math.min(5200, Math.max(2100, s.length * 48)));
       };
       const fly = async (el, opts = {}) => {
         if (!el) return;
@@ -94,14 +94,14 @@ export function TourProvider({ children }) {
           flying: true,
           ring: { top: r.top - 6, left: r.left - 6, width: r.width + 12, height: r.height + 12 },
         });
-        await wait(1150);
+        await wait(950);
       };
       const press = async (el) => {
         if (!el) return;
         patch({ press: Date.now() });
-        await wait(420);
+        await wait(320);
         el.click();
-        await wait(380);
+        await wait(300);
       };
       const clearRing = () => patch({ ring: null });
       let step = 0;

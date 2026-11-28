@@ -62,11 +62,12 @@ function LayoutInner() {
     return () => clearTimeout(timer);
   }, [key, pathname, hash]);
 
-  // Aparición al hacer scroll: desenfoque suave que se aclara + fundido, con escalonado entre hermanos.
+  // Aparición progresiva bidireccional al hacer scroll (tanto al bajar como al subir).
   // Vale también para contenido que llega después (secciones y páginas con lazy loading).
   useEffect(() => {
     const AUTO =
       'main section .container > *:not(.menu-categories-stack), .menu-teaser-grid > li, .menu-category-block';
+    const root = document.documentElement;
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const observing = new WeakSet(); // elementos que ya están siendo observados
     const staggered = new WeakSet();
@@ -85,12 +86,11 @@ function LayoutInner() {
                 if (el.style.transitionDelay) setTimeout(() => (el.style.transitionDelay = ''), 1600);
               });
             },
-            { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+            { threshold: 0.08, rootMargin: '0px 0px -36px 0px' }
           )
         : null;
 
     const process = () => {
-      // Contenido de cada sección que también aparece (si no lo tiene ya un ancestro o descendiente).
       document.querySelectorAll(AUTO).forEach((el) => {
         if (el.closest('.hero') || el.closest('.reveal') || el.querySelector('.reveal')) return;
         el.classList.add('reveal');
@@ -107,7 +107,7 @@ function LayoutInner() {
           // Escalonado: hasta 4 pasos de 80 ms entre hermanos.
           const siblings = [...el.parentElement.children].filter((c) => c.classList.contains('reveal'));
           const i = siblings.indexOf(el);
-          if (i > 0) el.style.transitionDelay = `${Math.min(i, 4) * 80}ms`;
+          if (i > 0) el.style.setProperty('--reveal-delay', `${Math.min(i, 4) * 80}ms`);
         }
         observing.add(el);
         observer.observe(el);
@@ -120,14 +120,39 @@ function LayoutInner() {
     // también si React reinicia las clases de un elemento (se vuelve a observar)
     mutations?.observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 
+    let scrollRaf = null;
+    const updateScrollVars = () => {
+      scrollRaf = null;
+      if (prefersReduced) return;
+      const y = window.scrollY || window.pageYOffset || 0;
+      const maxScroll = Math.max(1, root.scrollHeight - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, y / maxScroll));
+      root.style.setProperty('--scroll-y', `${Math.min(y, 900).toFixed(1)}px`);
+      root.style.setProperty('--scroll-progress', progress.toFixed(4));
+    };
+
+    const onScroll = () => {
+      if (scrollRaf === null) {
+        scrollRaf = window.requestAnimationFrame(updateScrollVars);
+      }
+    };
+
+    updateScrollVars();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
     return () => {
       observer?.disconnect();
       mutations?.disconnect();
+      if (scrollRaf !== null) window.cancelAnimationFrame(scrollRaf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
     };
   }, [pathname]);
 
   return (
     <>
+      <div className="scroll-progress-bar" aria-hidden="true" />
       <a href="#main-content" className="skip-link">
         Saltar al contenido principal
       </a>

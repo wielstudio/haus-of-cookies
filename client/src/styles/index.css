@@ -123,28 +123,82 @@ button {
   }
 }
 
-/* Scroll reveal variants (GPU-only transform + opacity) */
+/* Scroll progress bar */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 2500;
+  transform-origin: left center;
+  transform: scaleX(var(--scroll-progress, 0));
+  background: linear-gradient(
+    90deg,
+    var(--color-rose-deep) 0%,
+    var(--color-caramel) 50%,
+    var(--color-pink-bubble) 100%
+  );
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Scroll reveal variants — bidirectional (scroll down & scroll up, GPU-only) */
 .reveal {
   opacity: 0;
   filter: blur(7px); /* desenfoque sutil que se aclara al aparecer */
-  transform: translate3d(0, 22px, 0);
-  transition: opacity 0.7s ease, filter 0.55s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform: translate3d(0, 28px, 0) scale(0.985);
+  transition:
+    opacity 420ms var(--ease-out),
+    filter 380ms ease,
+    transform 420ms var(--ease-out);
   will-change: opacity, transform, filter;
 }
 
-.reveal.reveal-left {
-  transform: translate3d(-26px, 0, 0);
+.reveal[data-reveal-origin='top'] {
+  transform: translate3d(0, -28px, 0) scale(0.985);
 }
 
-.reveal.reveal-right {
-  transform: translate3d(26px, 0, 0);
+.reveal.reveal-left,
+.reveal.reveal-left[data-reveal-origin='top'] {
+  transform: translate3d(-30px, 0, 0) scale(0.985);
+}
+
+.reveal.reveal-right,
+.reveal.reveal-right[data-reveal-origin='top'] {
+  transform: translate3d(30px, 0, 0) scale(0.985);
 }
 
 .reveal.is-visible {
   opacity: 1;
   filter: none;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 720ms var(--ease-out) var(--reveal-delay, 0ms),
+    filter 550ms ease var(--reveal-delay, 0ms),
+    transform 760ms var(--ease-out) var(--reveal-delay, 0ms);
   will-change: auto;
+}
+
+/* Progressive stagger delays for card grids & stacked sections */
+.recalenta-card.reveal:nth-child(2),
+.menu-category-block.reveal:nth-child(2) {
+  --reveal-delay: 80ms;
+}
+
+.recalenta-card.reveal:nth-child(3),
+.menu-category-block.reveal:nth-child(3) {
+  --reveal-delay: 160ms;
+}
+
+.recalenta-card.reveal:nth-child(4),
+.menu-category-block.reveal:nth-child(4) {
+  --reveal-delay: 240ms;
+}
+
+.recalenta-card.reveal:nth-child(5),
+.menu-category-block.reveal:nth-child(5) {
+  --reveal-delay: 320ms;
 }
 
 /* Buttons */
@@ -492,6 +546,7 @@ button {
   position: absolute;
   inset: -4%;
   z-index: 0;
+  transform: translate3d(0, calc(var(--scroll-y, 0px) * 0.14), 0);
   will-change: transform;
 }
 
@@ -2082,11 +2137,20 @@ button {
   }
 
   .reveal,
+  .reveal[data-reveal-origin='top'],
   .reveal.reveal-left,
   .reveal.reveal-right {
     opacity: 1;
     filter: none;
     transform: none;
+  }
+
+  .hero-bg {
+    transform: none;
+  }
+
+  .scroll-progress-bar {
+    display: none;
   }
 }
 
@@ -7050,7 +7114,7 @@ button.promo-text:focus-visible {
   height: 96px;
   z-index: 2;
   pointer-events: none;
-  transition: transform 1.1s cubic-bezier(0.45, 0, 0.2, 1);
+  transition: transform 0.9s cubic-bezier(0.45, 0, 0.2, 1);
   will-change: transform;
 }
 .tour-mascot {
@@ -7138,8 +7202,8 @@ button.promo-text:focus-visible {
 }
 .tour-exit {
   position: fixed;
-  top: 1rem;
-  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
   z-index: 3;
   pointer-events: auto;
   padding: 0.5rem 1rem;

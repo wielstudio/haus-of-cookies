@@ -1,0 +1,462 @@
+================================================================================
+GUÍA EXTENSA DE MEJORAS PARA HAUS OF COOKIES
+================================================================================
+Proyecto: Haus of Cookies (Landing & Menú Digital — Buenos Aires)
+Stack actual: React 19 + Vite 6 (client/) + Node.js + Express (server/)
+Propósito del documento: Diagnóstico integral y plan detallado de mejoras técnicas,
+de diseño UX/UI, conversión comercial, rendimiento, SEO, accesibilidad,
+arquitectura backend y operación continua del sitio web.
+================================================================================
+
+
+ÍNDICE GENERAL
+--------------------------------------------------------------------------------
+1. DIAGNÓSTICO DEL ESTADO ACTUAL
+2. EXPERIENCIA DE USUARIO (UX), DISEÑO EDITORIAL Y CONVERSIÓN
+3. ARMADOR DE CAJAS / PEDIDO ASISTIDO POR WHATSAPP
+4. RENDIMIENTO WEB Y OPTIMIZACIÓN DE IMÁGENES Y FUENTES (CORE WEB VITALS)
+5. ARQUITECTURA FRONTEND Y CALIDAD DE CÓDIGO
+6. BACKEND REAL, GESTIÓN DE PRECIOS Y CMS SIN FRICCIÓN
+7. SEO TÉCNICO, LOCAL SEO Y DATOS ESTRUCTURADOS
+8. ACCESIBILIDAD (WCAG 2.1 AA)
+9. ANALÍTICA, TRAZABILIDAD Y MEDICIÓN DE CONVERSIÓN
+10. SEGURIDAD, INFRAESTRUCTURA, GIT Y DESPLIEGUE
+11. IDEAS DE CONTENIDO, RETENCIÓN Y FIDELIZACIÓN
+12. ROADMAP PRIORIZADO (FASES 1, 2 Y 3)
+
+
+================================================================================
+1. DIAGNÓSTICO DEL ESTADO ACTUAL
+================================================================================
+
+El sitio actual de Haus of Cookies está construido como una landing page
+editorial de una sola página (Single Page Application) en React (`client/src/App.jsx`)
+compuesta por las siguientes secciones:
+  - Header (`Header.jsx`)
+  - Hero (`Hero.jsx`)
+  - Sección de identidad (`IdentitySection.jsx`)
+  - Carrusel de destacadas (`FeaturedCarousel.jsx`)
+  - Menú de cookies (`CookieMenu.jsx`)
+  - Guía "Recalentá" (`RecalentaSection.jsx`)
+  - Preguntas frecuentes (`FaqSection.jsx`)
+  - Ubicación (`LocationSection.jsx`)
+  - Footer (`Footer.jsx`)
+
+Puntos fuertes actuales:
+  + Identidad visual cuidada con tipografías editoriales (Fraunces, Poppins, Lato)
+    definidas en `client/index.html` y tokens en `client/src/styles/tokens.css`.
+  + Buena estructura semántica base (`<main id="main-content">`, skip-link,
+    `lang="es"`, soporte a `prefers-reduced-motion` en `App.jsx`).
+  + Canales de pedido claros (WhatsApp Catalog, PedidosYa, menú PDF externo,
+    Google Maps embebido).
+  + Datos centralizados en `client/src/data/hausData.js`, lo que facilita
+    encontrar textos y precios rápidamente.
+
+Oportunidades críticas de mejora detectadas:
+  - Toda la información del menú (precios, pesos, disponibilidad, descripciones)
+    está hardcodeada en el frontend (`hausData.js`). En un contexto inflacionario
+    o con rotación de sabores de temporada, cada cambio de precio obliga a editar
+    código, hacer commit, build y redeploy.
+  - El backend en `server/src/index.js` únicamente expone `/api/health`. No
+    cumple todavía un rol funcional para el negocio (menú dinámico, formularios,
+    caché, webhooks o analítica).
+  - No existe un flujo interactivo para que el cliente arme su caja (ej. Box de
+    4, 6 u 8 cookies) y envíe el detalle exacto por WhatsApp con el subtotal
+    calculado automáticamente.
+  - Las imágenes en `client/public/images/` están en formato `.jpg` y `.png`
+    sin variantes responsivas (`srcset`), sin formatos modernos (`WebP` / `AVIF`)
+    y sin dimensiones explícitas en todos los casos para prevenir CLS.
+  - Faltan metadatos Open Graph, Twitter Cards y datos estructurados JSON-LD
+    (`Bakery` / `LocalBusiness` / `FAQPage`) en `client/index.html`.
+  - El repositorio incluye en `referencias/` un PDF de ~86.24 MB que supera el
+    límite recomendado de GitHub (50 MB) y ralentiza clones/deploys si no se
+    mueve fuera del historial o se gestiona con almacenamiento externo.
+
+
+================================================================================
+2. EXPERIENCIA DE USUARIO (UX), DISEÑO EDITORIAL Y CONVERSIÓN
+================================================================================
+
+2.1. Jerarquía de llamadas a la acción (CTA)
+  - Hoy el usuario tiene varios destinos posibles: WhatsApp, PedidosYa, Menú PDF
+    y secciones internas. Conviene definir un CTA primario único y consistente en
+    toda la página (por ejemplo: "Hacer pedido por WhatsApp" o "Armar mi box")
+    y dejar PedidosYa como alternativa secundaria clara ("También en PedidosYa").
+  - Agregar una barra flotante sutil en mobile (sticky bottom CTA) que aparezca
+    únicamente después de pasar el Hero, mostrando el botón de pedido rápido o el
+    resumen de la caja armada.
+
+2.2. Mejoras en el Menú (`CookieMenu.jsx`)
+  - Filtros por categoría y atributos:
+      * Categorías: Clásicas, Rellenas, Deluxe, Especiales, Brookies.
+      * Filtros rápidos por perfil: "Con Nutella", "Con Pistacho", "Sin frutos
+        secos", "Más vendidas", "Nuevas / Edición limitada".
+  - Buscador instantáneo por nombre o ingrediente (útil si el catálogo crece
+    a más de 12-15 variedades).
+  - Badges visuales consistentes:
+      * "Best Seller" / "Favorita"
+      * "Rellena"
+      * "Edición Limitada"
+      * "Agotada por hoy" (estado visual que evita frustración al pedir)
+  - Ficha de detalle en modal o drawer lateral al hacer clic en una cookie:
+      * Foto ampliada en alta calidad.
+      * Peso exacto (hay cookies en `hausData.js` con `weight: ''` vacío;
+        completar todos los pesos genera transparencia y confianza).
+      * Lista clara de alérgenos (gluten, lácteos, huevo, frutos secos, soja).
+      * Sugerencia de maridaje o temperatura ideal de consumo (enlace directo a
+        la sección `#recalenta`).
+
+2.3. Carrusel de Destacadas (`FeaturedCarousel.jsx`)
+  - Asegurar soporte táctil fluido (swipe horizontal en mobile) además de los
+    botones de navegación.
+  - Mostrar indicadores de progreso claros (ej. `01 / 08` o puntos accesibles)
+    y pausa automática de cualquier autoplay cuando el usuario interactúa, hace
+    hover o enfoca con teclado.
+  - Evitar saltos de altura entre slides cuando cambia la longitud de la
+    descripción o cuando cambia el aspect ratio (`landscape` vs `portrait`).
+
+2.4. Sección "Recalentá" (`RecalentaSection.jsx`)
+  - Convertir las instrucciones en pasos visuales numerados con tiempos exactos
+    por método:
+      * Horno convencional / eléctrico (temperatura y minutos exactos).
+      * Airfryer (muy usada hoy en Buenos Aires; indicar temperatura y minutos).
+      * Microondas (aclarando segundos exactos y advertencia para no secar la
+        masa).
+  - Agregar un mini temporizador interactivo opcional ("Probar timer de 3 min")
+    o un botón "Compartir tip por WhatsApp" como detalle diferencial de marca.
+
+2.5. Sección Ubicación y Horarios (`LocationSection.jsx`)
+  - Mostrar en tiempo real si el local está "Abierto ahora" o "Cerrado — abre a
+    las XX:XX" calculado en zona horaria `America/Argentina/Buenos_Aires`.
+  - Incluir referencia de barrio, entre calles aproximadas, opciones de retiro
+    (take away) y zonas de envío sin costo o envío propio si existiera.
+  - Cargar el `<iframe>` de Google Maps de forma diferida (`loading="lazy"`) o
+    mediante un patrón "Click para cargar el mapa" con una imagen estática de
+    fallback, ahorrando cientos de KB de scripts de terceros en la carga inicial.
+
+2.6. Prueba social (Social Proof)
+  - Incorporar una franja editorial breve con reseñas reales de Google Maps o
+    Instagram (3 a 4 testimonios cortos verificables con puntuación promedio).
+  - Mostrar un enlace visual atractivo a `@hausofcookies.ar` con 4-6 fotos
+    curadas de entregas del día, cajas de regalo o eventos corporativos.
+
+
+================================================================================
+3. ARMADOR DE CAJAS / PEDIDO ASISTIDO POR WHATSAPP
+================================================================================
+
+Una de las mejoras de mayor impacto comercial sin necesidad de integrar una
+pasarela de pagos compleja (MercadoPago/Stripe) en una primera etapa es crear
+un "Armador de Box" interactivo en el frontend:
+
+3.1. Flujo propuesto
+  1. El usuario elige formato:
+       - Individuales (mínimo sugerido o libre)
+       - Box x4 cookies
+       - Box x6 cookies (con posible precio promocional o ahorro visible)
+       - Box x8 / Box x12 (ideal para regalos y oficinas)
+  2. Desde `CookieMenu.jsx` o `FeaturedCarousel.jsx`, cada card tiene botones
+     `+` y `-` para sumar o restar unidades a su caja actual.
+  3. Un drawer o barra inferior muestra:
+       - Progreso visual de la caja (ej. "4 de 6 cookies seleccionadas").
+       - Lista de sabores elegidos.
+       - Total estimado en pesos argentinos (`$`).
+       - Selector de modalidad: Retiro en local / Envío a domicilio.
+       - Campo opcional de dedicatoria / nota (para regalos).
+  4. Al presionar "Enviar pedido por WhatsApp", se genera automáticamente un
+     mensaje URL-encoded hacia `https://wa.me/5491130515801?text=...` con el
+     resumen prolijo:
+       "Hola Haus of Cookies! Quiero pedir una Box x6:
+        - 2x Red Velvet Nutella ($15.000)
+        - 2x Choco Dubai ($17.000)
+        - 2x Classic Pistacho ($13.000)
+        Modalidad: Retiro por local
+        Total estimado: $45.000"
+
+3.2. Beneficios directos
+  - Reduce drásticamente el ida y vuelta manual por chat preguntando precios y
+    sabores disponibles.
+  - Aumenta el ticket promedio al incentivar completar cajas de 4 o 6 unidades.
+  - Funciona 100% compatible con la operación actual por WhatsApp del local.
+
+
+================================================================================
+4. RENDIMIENTO WEB Y OPTIMIZACIÓN DE IMÁGENES Y FUENTES (CORE WEB VITALS)
+================================================================================
+
+4.1. Optimización de imágenes (`client/public/images/`)
+  - Convertir todas las fotos de producto (`cookie-*.jpg`, `hero-cookies.jpg`,
+    `plate-cookies.jpg`) a formatos `.webp` y `.avif` manteniendo `.jpg` como
+    fallback mediante `<picture>` o pipeline de Vite (`vite-imagetools`).
+  - Generar al menos 2-3 tamaños por imagen (ej. `480w`, `800w`, `1200w`) y
+    usar `srcset` + `sizes` para que un celular no descargue una foto de desktop.
+  - Hero image (`hero-cookies.jpg`):
+      * Debe cargarse con `fetchpriority="high"` y sin `loading="lazy"`.
+      * Considerar `<link rel="preload" as="image" ...>` en `client/index.html`.
+  - Resto de imágenes fuera del primer pantallazo (menú, carrusel, galería):
+      * Agregar `loading="lazy"` y `decoding="async"`.
+      * Especificar atributos `width` y `height` o `aspect-ratio` fijo en CSS
+        para garantizar CLS (Cumulative Layout Shift) cercano a 0.
+
+4.2. Optimización de fuentes (Google Fonts)
+  - Actualmente `client/index.html` carga tres familias completas: `Fraunces`,
+    `Lato` y `Poppins` con múltiples pesos.
+  - Revisar cuáles pesos de cada familia se usan realmente en `tokens.css` e
+    `index.css` y eliminar los pesos no utilizados (ej. si `Lato` solo se usa
+    en un lugar puntual, evaluar consolidar en `Fraunces` + `Poppins`).
+  - Mantener `display=swap` (ya presente) y evaluar auto-hospedar las fuentes
+    con `@fontsource/fraunces` y `@fontsource/poppins` para eliminar una
+    conexión DNS/TLS extra hacia `fonts.googleapis.com` y mejorar el FCP/LCP.
+
+4.3. CSS y JavaScript
+  - Revisar `client/src/styles/index.css` para detectar reglas duplicadas o
+    no utilizadas tras refactorizaciones recientes (por ejemplo, restos de
+    `EditorialGalleryCarousel` que fue eliminado).
+  - Si se agregan modales pesados o librerías de gráficos/mapas, usar
+    `React.lazy` y `Suspense` para no engordar el bundle inicial.
+
+
+================================================================================
+5. ARQUITECTURA FRONTEND Y CALIDAD DE CÓDIGO
+================================================================================
+
+5.1. Modularización y consistencia
+  - Extraer utilidades compartidas a `client/src/utils/`:
+      * Formateo de moneda ARS (`Intl.NumberFormat('es-AR', ...)`) en lugar de
+        guardar precios como strings (`'$7500'`). Guardar precios como números
+        (`7500`) permite ordenar por precio, calcular subtotales de cajas y
+        aplicar descuentos de forma segura.
+      * Generador de links de WhatsApp con mensajes prearmados.
+      * Helper de horarios de apertura del local.
+  - Definir un esquema claro de cada producto en `hausData.js`:
+      {
+        id: 'red-velvet-nutella',
+        name: 'Red Velvet Nutella',
+        price: 7500,
+        weightGrams: '140-145g',
+        category: 'rellenas',
+        tags: ['best-seller', 'nutella'],
+        allergens: ['gluten', 'lacteos', 'huevo', 'avellanas'],
+        available: true,
+        featured: true,
+        ...
+      }
+
+5.2. Herramientas de calidad (Linting, Formatting, Types)
+  - Agregar `ESLint` + `eslint-plugin-react-hooks` + `eslint-plugin-jsx-a11y`
+    y `Prettier` con scripts en `package.json` (`npm run lint`, `npm run format`).
+  - Evaluar migración progresiva a TypeScript (`.tsx` / `.ts`) o al menos JSDoc
+    con `checkJs: true` para evitar errores por propiedades faltantes en los
+    objetos de cookies (como pesos vacíos o categorías mal escritas).
+
+5.3. Pruebas automatizadas
+  - Configurar `Vitest` + `React Testing Library` para testear:
+      * Renderizado completo del menú y filtros.
+      * Cálculo correcto del total en el Armador de Box.
+      * Construcción correcta del enlace de WhatsApp.
+      * Comportamiento accesible del acordeón de FAQ y navegación del carrusel.
+  - Agregar una prueba E2E básica con `Playwright` que verifique que la home
+    carga sin errores de consola y los links críticos responden bien.
+
+
+================================================================================
+6. BACKEND REAL, GESTIÓN DE PRECIOS Y CMS SIN FRICCIÓN
+================================================================================
+
+Actualmente `server/src/index.js` solo tiene `/api/health`. Se recomienda darle
+utilidad real sin sobredimensionar la infraestructura:
+
+6.1. Endpoint de menú dinámico (`GET /api/menu`)
+  - Servir el catálogo desde el backend o desde una fuente editable por el dueño
+    del local sin tocar código:
+      * Opción A (Cero costo y familiar para el cliente): Google Sheets publicado
+        o leído vía API con caché en memoria en Express (ej. TTL de 5 minutos),
+        donde el cliente edita precio, stock ("Disponible: SI/NO") y orden.
+      * Opción B (CMS Headless gratuito): Sanity, Strapi o Notion API con
+        revalidación.
+      * Opción C (Base de datos ligera): SQLite / Postgres (ej. Neon o Supabase)
+        con un mini panel protegido `/admin` para prender/apagar sabores del día.
+  - Si la fuente externa falla, el frontend debe hacer fallback elegante a los
+    datos locales estáticos (`hausData.js`) para que la página nunca quede vacía.
+
+6.2. Pedidos corporativos / Eventos (`POST /api/catering`)
+  - Muchas pastelerías reciben consultas por eventos, cumpleaños o cajas
+    empresariales. Un formulario breve en la web (cantidad estimada, fecha,
+    empresa/nombre, contacto) procesado por Express puede:
+      * Validar los campos en el servidor (ej. con `zod`).
+      * Enviar notificación inmediata por email (Resend / Nodemailer) o webhook
+        a Telegram/WhatsApp Business del dueño.
+      * Protegerse con rate limiting (`express-rate-limit`) y honeypot antispam.
+
+6.3. Proxy en desarrollo (`client/vite.config.js`)
+  - Configurar `server.proxy` para `/api` apuntando a `http://localhost:3001`
+    para evitar problemas de CORS y URLs hardcodeadas entre desarrollo y
+    producción.
+
+
+================================================================================
+7. SEO TÉCNICO, LOCAL SEO Y DATOS ESTRUCTURADOS
+================================================================================
+
+7.1. Metadatos sociales y canónicos en `client/index.html`
+  - Agregar etiqueta `<link rel="canonical" href="https://www.hausofcookies.com.ar/" />`.
+  - Agregar Open Graph completo para compartir en WhatsApp e Instagram:
+      * `og:type` = `website`
+      * `og:locale` = `es_AR`
+      * `og:title`
+      * `og:description`
+      * `og:image` (imagen 1200x630px dedicada y optimizada)
+      * `og:url`
+  - Agregar Twitter Cards (`twitter:card` = `summary_large_image`).
+  - Agregar `theme-color` acorde a la paleta de la marca.
+
+7.2. Datos estructurados JSON-LD (Schema.org)
+  - Insertar un bloque `<script type="application/ld+json">` con:
+      * Tipo `Bakery` (subtipo de `FoodEstablishment` / `LocalBusiness`):
+        nombre, dirección exacta, coordenadas (`-34.603869, -58.414327`),
+        teléfono, horarios de atención (`openingHoursSpecification`), rango de
+        precios (`$$`), enlace a Instagram y PedidosYa.
+      * Tipo `FAQPage` replicando las preguntas y respuestas de `FaqSection.jsx`
+        para ganar presencia enriquecida en resultados de Google.
+
+7.3. Archivos de rastreo
+  - Crear `client/public/robots.txt` permitiendo indexación y apuntando al
+    sitemap.
+  - Crear `client/public/sitemap.xml` con la URL principal (y futuras rutas como
+    `/menu`, `/catering` o `/regalos` si se separan páginas).
+
+7.4. Contenido orientado a búsquedas locales
+  - Incluir de forma natural en títulos y textos palabras clave de intención
+    local en Buenos Aires (ej. barrio/zona de Almagro/Abasto según corresponda
+    a las coordenadas reales, "cookies estilo New York en Buenos Aires",
+    "cookies rellenas de Nutella y pistacho").
+
+
+================================================================================
+8. ACCESIBILIDAD (WCAG 2.1 AA)
+================================================================================
+
+8.1. Contraste y legibilidad
+  - Auditar todas las combinaciones de color de `tokens.css` (especialmente
+    textos crema/rosa sobre fondos pastel o sobre fotografías) con una
+    herramienta como WebAIM Contrast Checker para asegurar ratio >= 4.5:1 en
+    texto normal y >= 3:1 en texto grande.
+
+8.2. Navegación por teclado y lectores de pantalla
+  - Verificar que el menú móvil en `Header.jsx` atrape o gestione el foco
+    correctamente al abrirse, se cierre con la tecla `Escape` y actualice
+    `aria-expanded` y `aria-controls`.
+  - En `FeaturedCarousel.jsx`, anunciar cambios de slide con una región
+    `aria-live="polite"` discreta cuando el usuario navega con botones, y dar
+    `aria-label` claros a flechas y puntos.
+  - En `FaqSection.jsx`, usar elementos nativos `<button>` dentro de encabezados
+    o `<details>/<summary>` con `aria-expanded` correctamente sincronizado.
+  - Revisar todos los atributos `alt` de las imágenes: describir el producto
+    real ("Cookie artesanal Red Velvet rellena de Nutella partida al medio")
+    y marcar elementos meramente decorativos (`BrandDecor.jsx`) con
+    `aria-hidden="true"`.
+
+
+================================================================================
+9. ANALÍTICA, TRAZABILIDAD Y MEDICIÓN DE CONVERSIÓN
+================================================================================
+
+Sin medición no se sabe qué funciona ni qué sección abandona el usuario:
+
+9.1. Eventos clave a trackear
+  - `click_whatsapp_cta` (indicando desde qué sección se hizo clic: Hero,
+    Header, Menú, Footer o Armador de Box).
+  - `click_pedidosya` (para medir qué proporción prefiere delivery app vs
+    WhatsApp directo).
+  - `click_menu_pdf`
+  - `carousel_navigate` (qué cookies generan más interés).
+  - `faq_toggle` (qué dudas tienen más frecuentemente los clientes).
+  - `box_builder_add` / `box_builder_send` (si se implementa el armador).
+
+9.2. Herramientas sugeridas
+  - Vercel Web Analytics + Speed Insights (si se despliega en Vercel, cero
+    fricción y sin cookies invasivas).
+  - Google Analytics 4 o Umami / Plausible para métricas de embudo y UTM
+    tracking en links que vienen desde la bio de Instagram.
+  - Agregar parámetros UTM salientes o entrantes consistentes para distinguir
+    tráfico orgánico, Instagram Bio, Instagram Stories y Google Maps.
+
+
+================================================================================
+10. SEGURIDAD, INFRAESTRUCTURA, GIT Y DESPLIEGUE
+================================================================================
+
+10.1. Limpieza del repositorio Git
+  - Se detectó en `referencias/` el archivo `Menú Haus Of Cookies Noviembre
+    2026 precios.pdf` de 86.24 MB. Los archivos binarios tan pesados no deberían
+    versionarse directamente en Git:
+      * Subir el PDF de referencia a Google Drive / Vercel Blob / S3.
+      * Agregar `referencias/*.pdf` al `.gitignore` (y opcionalmente limpiar el
+        historial con `git filter-repo` si el repo recién comienza).
+
+10.2. Seguridad en Express (`server/`)
+  - Instalar `helmet` para headers HTTP seguros.
+  - Configurar `cors` con `origin` restringido por variable de entorno
+    (`CLIENT_URL`) en lugar de `cors()` abierto a cualquier dominio en
+    producción.
+  - Validar todo input futuro con `zod` o `express-validator`.
+  - Mantener `.env` fuera del repositorio y documentar todas las variables en
+    `.env.example`.
+
+10.3. Estrategia de despliegue unificado
+  - Evaluar servir el build estático de `client/dist` desde el mismo Express en
+    producción o desplegar `client/` en Vercel / Cloudflare Pages y `server/`
+    como Vercel Functions / Railway / Render.
+  - Configurar CI simple en GitHub Actions que ejecute `npm run build` y lint
+    en cada Pull Request para evitar subir código roto a `main`.
+
+
+================================================================================
+11. IDEAS DE CONTENIDO, RETENCIÓN Y FIDELIZACIÓN
+================================================================================
+
+- "Cookie del Mes / Sabor Secreto": espacio destacado rotativo que genere
+  urgencia y motivo para volver a visitar la web o seguir en Instagram.
+- Guía de regalos y fechas especiales (Día de la Madre, San Valentín, Navidad,
+  cajas corporativas personalizadas con tarjeta).
+- Sección breve "Sobre Haus of Cookies" con historia real de la marca, filosofía
+  de horneado en el día e ingredientes (manteca real, chocolate cobertura,
+  horneado fresco) para reforzar el posicionamiento premium frente a competidores.
+- Suscripción a alertas de lanzamientos o reposiciones ("Avisame cuando haya
+  stock de Choco Dubai") vía WhatsApp Broadcast o formulario simple de email.
+
+
+================================================================================
+12. ROADMAP PRIORIZADO (FASES 1, 2 Y 3)
+================================================================================
+
+FASE 1 — QUICK WINS DE ALTO IMPACTO (1 a 2 días)
+  1. Completar pesos faltantes y alérgenos en `client/src/data/hausData.js`.
+  2. Convertir precios a formato numérico y unificar formateo ARS.
+  3. Optimizar imágenes a `.webp` + `loading="lazy"` + `fetchpriority="high"`
+     en el Hero.
+  4. Agregar Open Graph, `canonical`, `robots.txt`, `sitemap.xml` y JSON-LD
+     (`Bakery` + `FAQPage`) en `client/index.html`.
+  5. Limpiar CSS residual y verificar contraste + accesibilidad básica de
+     teclado.
+  6. Sacar el PDF de 86 MB de Git para mantener el repositorio liviano.
+
+FASE 2 — CONVERSIÓN Y OPERACIÓN AUTÓNOMA (3 a 5 días)
+  1. Implementar filtros por categoría/atributos y modal de detalle en
+     `CookieMenu.jsx`.
+  2. Construir el Armador de Box con envío de pedido formateado por WhatsApp.
+  3. Mostrar estado "Abierto / Cerrado" dinámico según horario real del local.
+  4. Conectar `server/src/index.js` a Google Sheets (o CMS ligero) vía
+     `GET /api/menu` con caché y fallback automático a `hausData.js`.
+  5. Configurar analítica de eventos (clics en WhatsApp, PedidosYa, menú).
+
+FASE 3 — ESCALA Y EXPERIENCIA AVANZADA (1 a 2 semanas)
+  1. Formulario y flujo para pedidos corporativos / eventos (`POST /api/catering`).
+  2. Tests automatizados (Vitest + Playwright) + GitHub Actions CI.
+  3. Integración opcional de checkout online (MercadoPago) si el negocio decide
+     automatizar cobros sin pasar por chat.
+  4. Migración a TypeScript y observabilidad en producción.
+
+================================================================================
+FIN DEL DOCUMENTO
+================================================================================
