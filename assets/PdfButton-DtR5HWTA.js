@@ -1,0 +1,1 @@
+import{b as s,F as i,j as u}from"./index-Dv7mVhFM.js";function p({className:n="btn btn-primary",label:t="Ver menú en PDF",docId:e="original"}){const o=s(),{open:r}=i();return u.jsx("button",{type:"button",className:n,onClick:()=>r(e),children:o(t)})}export{p as P};
