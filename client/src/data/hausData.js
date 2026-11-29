@@ -53,8 +53,8 @@ export const IDENTITY_IMAGES = [
 ];
 
 /* Menú propio (sin Google Drive): lo genera scripts/menu/build_menu_assets.py a partir de los PDF de referencias/ */
-export const SITE_URL = 'https://www.hausofcookies.com.ar'; // dominio de producción (el QR apunta acá)
-export const MENU_URL = `${SITE_URL}/menu`;
+export const SITE_URL = 'https://wielstudio.github.io/haus-of-cookies'; // sitio publicado en GitHub Pages (el QR apunta acá)
+export const MENU_URL = `${SITE_URL}/`;
 export const MENU_PDF = '/menu/menu-haus-of-cookies.pdf';
 export const MENU_PAGES = [
   { src: '/menu/menu-1.webp', label: 'Cookies 1', width: 1800, height: 1232 },
