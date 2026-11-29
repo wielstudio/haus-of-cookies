@@ -366,7 +366,7 @@ button {
 
 .header-logo:hover .logo-letters path,
 .header-logo:focus-visible .logo-letters path {
-  fill: var(--color-chocolate-dark); /* marrón oscuro (antes rosa #e27c8e) */
+  fill: var(--color-chocolate-soft); /* marrón (antes rosa #e27c8e y luego casi negro) */
 }
 
 .header-nav {
