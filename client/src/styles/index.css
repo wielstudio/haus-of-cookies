@@ -18,6 +18,13 @@ html {
   max-width: 100%;
 }
 
+/* Con el visor de menú o el cajón móvil abiertos, la página de fondo no debe scrollear.
+   (html tiene overflow-x: clip, así que el overflow:hidden del body no se propaga al viewport.) */
+html:has(.mview),
+html:has(.mobile-drawer.is-open) {
+  overflow: hidden;
+}
+
 body {
   font-family: var(--font-body);
   background-color: var(--color-cream);
