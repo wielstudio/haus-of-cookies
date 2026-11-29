@@ -1,4 +1,4 @@
-import { useEffect, useState, Fragment } from 'react';
+import { useEffect, useMemo, useState, Fragment } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useSiteContent } from '../content/siteContent';
 import { CrumbsSvg, FrostingSwirlSvg } from './BrandDecor';
@@ -73,17 +73,23 @@ export default function CookieMenu() {
     <section id="nuestras-cookies" className="menu-section">
       <div className="container">
         <div className="menu-header reveal reveal-up">
-          <div>
+          <div className="menu-header-title">
             <span className="eyebrow">{t("Menú Noviembre 2026")}</span>
             <h1 className="section-title">{t("Nuestras Cookies y Carta")}</h1>
-            <div className="menu-header-actions">
-              <PdfButton />
-              <PdfButton className="btn btn-cream" label="Full Menu" docId="full" />
-              <PdfButton className="btn btn-cream" label="Menú V3" docId="v3" />
-              <QrButton className="btn btn-cream" label="Ver QR" />
-            </div>
+            <p className="menu-header-lead">
+              {t("Tocá cualquier producto para ver detalles o sumalo directo a tu pedido con +.")}
+            </p>
           </div>
 
+          <div className="menu-header-actions" aria-label={t("Cartas en PDF y código QR")}>
+            <PdfButton className="menu-util-btn menu-util-btn--primary" label="Ver PDF" />
+            <PdfButton className="menu-util-btn" label="Full Menu" docId="full" />
+            <PdfButton className="menu-util-btn" label="Menú V3" docId="v3" />
+            <QrButton className="menu-util-btn" label="Ver QR" />
+          </div>
+        </div>
+
+        <div className="menu-toolbar reveal reveal-up">
           <div className="menu-filters" role="group" aria-label={t("Filtrar categorías del menú")}>
             <button
               type="button"
@@ -110,26 +116,34 @@ export default function CookieMenu() {
                 aria-pressed={activeTab === cat.id}
                 onClick={() => selectTab(cat.id)}
               >
-                {cat.id === 'cafes-bebidas' ? <CoffeeIcon size={16} /> : <CookieIcon size={16} />}
+                {cat.id === 'cafes-bebidas' ? <CoffeeIcon size={15} /> : <CookieIcon size={15} />}
                 {t(cat.title)}
               </button>
             ))}
           </div>
-        </div>
 
-        <div className="menu-sort reveal reveal-up" role="group" aria-label={t('Ordenar por precio')}>
-          <span className="menu-sort-label">{t('Ordenar por precio')}</span>
-          {[
-            ['default', 'Orden del menú'],
-            ['asc', 'Menor a mayor'],
-            ['desc', 'Mayor a menor'],
-          ].map(([id, label]) => (
-            <button key={id} type="button" className="filter-btn menu-sort-btn" aria-pressed={sort === id} onClick={() => setSort(id)}>
-              {id === 'asc' && <span aria-hidden="true">↑ </span>}
-              {id === 'desc' && <span aria-hidden="true">↓ </span>}
-              {t(label)}
-            </button>
-          ))}
+          <div className="menu-sort" role="group" aria-label={t('Ordenar por precio')}>
+            <span className="menu-sort-label">{t('Precio:')}</span>
+            <div className="menu-sort-track">
+              {[
+                ['default', 'Menú'],
+                ['asc', 'Menor'],
+                ['desc', 'Mayor'],
+              ].map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="menu-sort-btn"
+                  aria-pressed={sort === id}
+                  onClick={() => setSort(id)}
+                >
+                  {id === 'asc' && <span aria-hidden="true">↑ </span>}
+                  {id === 'desc' && <span aria-hidden="true">↓ </span>}
+                  {t(label)}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
         <div className="menu-savings-banner reveal reveal-up" role="note">
@@ -149,80 +163,13 @@ export default function CookieMenu() {
 
         <div className="menu-categories-stack">
           {sortedCategories.map((cat) => (
-            <section key={cat.id} className="menu-category-block" aria-labelledby={`cat-${cat.id}`}>
-              <div className="menu-category-head">
-                <div>
-                  <h3 id={`cat-${cat.id}`} className="menu-category-title">
-                    {t(cat.title)}
-                  </h3>
-                  <p className="menu-category-sub">{t(cat.subtitle)}</p>
-                </div>
-
-                <a
-                  href={LINKS.whatsapp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-primary menu-cat-cta"
-                >
-                  <WhatsAppLabel>{t("Pedir por WhatsApp →")}</WhatsAppLabel>
-                </a>
-              </div>
-
-              <div className={`menu-category-body ${cat.image ? 'has-photo' : ''}`}>
-                {cat.image && (
-                  <div className="menu-category-photo">
-                    <img
-                      src={cat.image}
-                      alt={t(cat.imageAlt)}
-                      loading="lazy"
-                      style={{ objectPosition: cat.imagePosition || '50% 50%' }}
-                    />
-                  </div>
-                )}
-
-                <ul className="menu-list">
-                  {cat.items.map((item, idx) => {
-                    const prevGroup = idx > 0 ? cat.items[idx - 1].group : undefined;
-                    const showGroup = item.group && item.group !== prevGroup;
-                    return (
-                      <Fragment key={item.id || item.name}>
-                        {showGroup && (
-                          <li className="menu-subgroup" aria-hidden="false">
-                            <h4>{t(item.group)}</h4>
-                          </li>
-                        )}
-                      <li
-                        className={`menu-row is-clickable ${item.image ? 'has-thumb' : ''}`}
-                        onClick={() => setSelectedProduct({ item, category: cat })}
-                      >
-                        <div className="menu-row-left">
-                          {item.image && (
-                            <div className="menu-row-thumb">
-                              <img src={item.image} alt={t(item.name)} loading="lazy" />
-                            </div>
-                          )}
-                          <div className="menu-row-info">
-                            <div className="menu-row-title-wrap">
-                              <span className="menu-row-name">{t(item.name)}</span>
-                              {item.meta && <span className="menu-row-meta">{t(item.meta)}</span>}
-                            </div>
-                            {item.description && (
-                              <p className="menu-row-desc">{t(item.description)}</p>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="menu-row-right">
-                          <span className="menu-row-price">{item.price}</span>
-                          <CartStepper item={item} category={cat} />
-                        </div>
-                      </li>
-                      </Fragment>
-                    );
-                  })}
-                </ul>
-              </div>
-            </section>
+            <MenuCategoryBlock
+              key={cat.id}
+              cat={cat}
+              whatsappUrl={LINKS.whatsapp}
+              onSelect={(item) => setSelectedProduct({ item, category: cat })}
+              t={t}
+            />
           ))}
         </div>
 
@@ -262,6 +209,129 @@ export default function CookieMenu() {
         category={selectedProduct?.category}
         onClose={() => setSelectedProduct(null)}
       />
+    </section>
+  );
+}
+
+const SHOWCASE_INTERVAL_MS = 3000;
+
+function MenuCategoryBlock({ cat, whatsappUrl, onSelect, t }) {
+  const photoItems = useMemo(() => cat.items.filter((i) => i.image), [cat.items]);
+  const [hoveredItem, setHoveredItem] = useState(null);
+  const [autoIndex, setAutoIndex] = useState(0);
+
+  // Si no hay hover, rota entre las fotos de productos de la categoría cada 3 s
+  useEffect(() => {
+    if (hoveredItem || photoItems.length <= 1) return undefined;
+    const id = setInterval(() => {
+      setAutoIndex((i) => (i + 1) % photoItems.length);
+    }, SHOWCASE_INTERVAL_MS);
+    return () => clearInterval(id);
+  }, [hoveredItem, photoItems.length]);
+
+  const activeItem = photoItems.length > 0 ? hoveredItem || photoItems[autoIndex % photoItems.length] : null;
+  const hasPhoto = Boolean(activeItem || cat.image);
+  const previewSrc = activeItem ? activeItem.image : cat.image;
+  const previewAlt = activeItem ? t(activeItem.name) : t(cat.imageAlt);
+
+  return (
+    <section className="menu-category-block" aria-labelledby={`cat-${cat.id}`}>
+      <div className="menu-category-head">
+        <div>
+          <h3 id={`cat-${cat.id}`} className="menu-category-title">
+            {t(cat.title)}
+          </h3>
+          <p className="menu-category-sub">{t(cat.subtitle)}</p>
+        </div>
+
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="menu-cat-cta"
+        >
+          <WhatsAppLabel>{t("Pedir por WhatsApp →")}</WhatsAppLabel>
+        </a>
+      </div>
+
+      <div className={`menu-category-body ${hasPhoto ? 'has-photo' : ''}`}>
+        {hasPhoto && (
+          <div
+            className={`menu-category-photo ${activeItem ? 'is-interactive' : ''}`}
+            onClick={() => activeItem && onSelect(activeItem)}
+            role={activeItem ? 'button' : undefined}
+            tabIndex={activeItem ? 0 : undefined}
+            onKeyDown={(e) => {
+              if (activeItem && (e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault();
+                onSelect(activeItem);
+              }
+            }}
+            aria-label={activeItem ? `${t(activeItem.name)} — ${activeItem.price}` : undefined}
+          >
+            <img
+              key={previewSrc}
+              src={previewSrc}
+              alt={previewAlt}
+              className="menu-photo-img"
+              loading="lazy"
+              style={!activeItem ? { objectPosition: cat.imagePosition || '50% 50%' } : undefined}
+            />
+            {activeItem && (
+              <div className="menu-photo-overlay">
+                <span className="menu-photo-price">{activeItem.price}</span>
+                <strong className="menu-photo-name">{t(activeItem.name)}</strong>
+              </div>
+            )}
+          </div>
+        )}
+
+        <ul className="menu-list" onMouseLeave={() => setHoveredItem(null)}>
+          {cat.items.map((item, idx) => {
+            const prevGroup = idx > 0 ? cat.items[idx - 1].group : undefined;
+            const showGroup = item.group && item.group !== prevGroup;
+            const isActivePreview = activeItem && (activeItem.id || activeItem.name) === (item.id || item.name);
+            return (
+              <Fragment key={item.id || item.name}>
+                {showGroup && (
+                  <li className="menu-subgroup" aria-hidden="false">
+                    <h4>{t(item.group)}</h4>
+                  </li>
+                )}
+                <li
+                  className={`menu-row is-clickable ${item.image ? 'has-thumb' : ''} ${isActivePreview ? 'is-previewing' : ''}`}
+                  onClick={() => onSelect(item)}
+                  onMouseEnter={() => {
+                    if (item.image) setHoveredItem(item);
+                  }}
+                >
+                  <div className="menu-row-left">
+                    {item.image && (
+                      <div className="menu-row-thumb">
+                        <img src={item.image} alt={t(item.name)} loading="lazy" />
+                      </div>
+                    )}
+                    <div className="menu-row-info">
+                      <div className="menu-row-title-wrap">
+                        <span className="menu-row-name">{t(item.name)}</span>
+                        {item.meta && <span className="menu-row-meta">{t(item.meta)}</span>}
+                      </div>
+                      {item.description && (
+                        <p className="menu-row-desc">{t(item.description)}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="menu-row-right">
+                    <span className="menu-row-price">{item.price}</span>
+                    <CartStepper item={item} category={cat} />
+                  </div>
+                </li>
+              </Fragment>
+            );
+          })}
+        </ul>
+      </div>
     </section>
   );
 }
