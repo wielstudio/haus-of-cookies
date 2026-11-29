@@ -14,7 +14,7 @@ function ghPagesSpaPlugin(basePath) {
       for (const file of Object.values(bundle)) {
         if (file.type === 'chunk' && typeof file.code === 'string') {
           file.code = file.code.replace(
-            /(["'`])\/(images|icons|menu|favicon\.ico)/g,
+            /(["'`])\/(images|icons|menu\/|favicon\.ico)/g,
             `$1${normalized}$2`
           );
         } else if (file.type === 'asset' && typeof file.source === 'string' && file.fileName.endsWith('.css')) {
