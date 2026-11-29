@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSiteContent } from '../content/siteContent';
 import CartStepper from './CartStepper';
+import CarouselArrow from './CarouselArrow';
 import { useT } from '../i18n/I18nProvider';
 
 
@@ -203,19 +204,19 @@ export default function FeaturedCarousel() {
           <div className="carousel-controls">
             <button
               type="button"
-              className="carousel-btn"
+              className="carousel-btn carousel-btn--svg"
               aria-label={t("Desplazar hacia atrás")}
               onClick={() => nudgeBy(-1)}
             >
-              ←
+              <CarouselArrow dir="prev" />
             </button>
             <button
               type="button"
-              className="carousel-btn"
+              className="carousel-btn carousel-btn--svg"
               aria-label={t("Desplazar hacia adelante")}
               onClick={() => nudgeBy(1)}
             >
-              →
+              <CarouselArrow dir="next" />
             </button>
           </div>
         </div>

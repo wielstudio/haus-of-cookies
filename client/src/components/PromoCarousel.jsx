@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSiteContent } from '../content/siteContent';
 import { useT } from '../i18n/I18nProvider';
-import { SparkleStarSvg } from './BrandDecor';
+import CarouselArrow from './CarouselArrow';
 import PromoModal, { PROMO_THEMES } from './PromoModal';
+import PromoSeal from './PromoSeal';
 import XmasIcon from './XmasIcon';
 
 const AUTOPLAY_MS = 5500;
@@ -10,37 +11,6 @@ const AUTOPLAY_MS = 5500;
 /* Tono de color de cada card (por promo; las promos nuevas rotan entre estos). */
 const TONES = { 'whatsapp-30': 'butter', 'box-navidad': 'rose', 'gift-card': 'pink', 'pedidos-fiestas': 'choco', 'edicion-navidad': 'cream' };
 const FALLBACK_TONES = ['butter', 'pink', 'rose', 'cream', 'choco'];
-
-/* Copos que caen en las cards navideñas (posición, tamaño, demora y duración distintos). */
-const SNOW = [
-  { icon: 'snowflake-a', left: '8%', size: 18, delay: '0s', dur: '7s' },
-  { icon: 'snowflake-b', left: '28%', size: 14, delay: '2.2s', dur: '8.5s' },
-  { icon: 'snowflake-c', left: '52%', size: 20, delay: '1s', dur: '9s' },
-  { icon: 'snowflake-a', left: '72%', size: 12, delay: '3.4s', dur: '7.5s' },
-  { icon: 'snowflake-b', left: '90%', size: 16, delay: '4.4s', dur: '8s' },
-];
-
-/* Animación SVG de las promos sin tema navideño (por ejemplo "30% OFF por WhatsApp"): burbujas de chat, destellos y migas. */
-function PlainDecor() {
-  return (
-    <>
-      <svg className="promo-fx promo-fx-bubble" viewBox="0 0 64 64" width="54" height="54" aria-hidden="true" focusable="false">
-        <path d="M10 14a8 8 0 0 1 8-8h28a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H30l-12 10V42h0a8 8 0 0 1-8-8V14z" fill="#fff" stroke="#3a2116" strokeWidth="3" strokeLinejoin="round" />
-        <circle cx="22" cy="24" r="3" fill="#b8446c" />
-        <circle cx="32" cy="24" r="3" fill="#b8446c" />
-        <circle cx="42" cy="24" r="3" fill="#b8446c" />
-      </svg>
-      <svg className="promo-fx promo-fx-percent" viewBox="0 0 64 64" width="58" height="58" aria-hidden="true" focusable="false">
-        <circle cx="32" cy="32" r="28" fill="#b8446c" stroke="#3a2116" strokeWidth="3" />
-        <text x="32" y="40" textAnchor="middle" fontSize="22" fontWeight="800" fill="#fffaf2" fontFamily="Poppins, sans-serif">
-          %
-        </text>
-      </svg>
-      <SparkleStarSvg className="promo-fx promo-fx-spark1" size={22} color="#b8446c" />
-      <SparkleStarSvg className="promo-fx promo-fx-spark2" size={16} color="#3a2116" />
-    </>
-  );
-}
 
 function PromoCard({ promo, index, onOpen }) {
   const t = useT();
@@ -55,24 +25,15 @@ function PromoCard({ promo, index, onOpen }) {
           <path d="M0 0h400v14c-12.5 0-12.5 14-25 14s-12.5-14-25-14-12.5 14-25 14-12.5-14-25-14-12.5 14-25 14-12.5-14-25-14-12.5 14-25 14-12.5-14-25-14-12.5 14-25 14-12.5-14-25-14-12.5 14-25 14-12.5-14-25-14-12.5 14-25 14-12.5-14-25-14-12.5 14-25 14-12.5-14-25-14-12.5 14-25 14V0z" />
         </svg>
 
-        {theme ? (
+        {theme && (
           <>
-            <XmasIcon name={theme.topLeft} size={46} className="promo-fx promo-fx-a" />
-            <XmasIcon name={theme.topRight} size={42} className="promo-fx promo-fx-b" />
-            <XmasIcon name={theme.hero} size={58} className="promo-fx promo-fx-hero" />
-            <XmasIcon name={theme.cornerLeft} size={24} className="promo-fx promo-fx-c" />
-            <XmasIcon name={theme.cornerRight} size={22} className="promo-fx promo-fx-d" />
-            <span className="promo-snow" aria-hidden="true">
-              {SNOW.map((s, i) => (
-                <XmasIcon key={i} name={s.icon} size={s.size} className="promo-flake" style={{ left: s.left, animationDelay: s.delay, animationDuration: s.dur }} />
-              ))}
-            </span>
+            <XmasIcon name={theme.topLeft} size={44} className="promo-fx promo-fx-a" />
+            <XmasIcon name={theme.hero} size={54} className="promo-fx promo-fx-hero" />
+            <XmasIcon name={theme.cornerLeft} size={40} className="promo-fx promo-fx-c" />
           </>
-        ) : (
-          <PlainDecor />
         )}
+        <PromoSeal big={promo.seal?.big} small={promo.seal?.small} />
       </div>
-
       <div className="promo-card-body">
         {(theme?.badge || promo.eyebrow) && <span className="promo-card-badge">{t(theme?.badge || promo.eyebrow)}</span>}
         <h3 className="promo-card-title">{t(promo.title)}</h3>
@@ -81,13 +42,6 @@ function PromoCard({ promo, index, onOpen }) {
           <button type="button" className="btn btn-primary promo-card-cta" aria-haspopup="dialog" onClick={() => onOpen(promo)}>
             {t('Ver promo')} →
           </button>
-          {theme && (
-            <span className="promo-card-icons" aria-hidden="true">
-              {theme.footerIcons.map((n) => (
-                <XmasIcon key={n} name={n} size={22} />
-              ))}
-            </span>
-          )}
         </div>
       </div>
     </article>
@@ -100,32 +54,51 @@ export default function PromoCarousel() {
   const t = useT();
   const { PROMOS } = useSiteContent();
   const trackRef = useRef(null);
+  const sectionRef = useRef(null);
   const pausedRef = useRef(false);
   const [active, setActive] = useState(0);
   const [detail, setDetail] = useState(null);
 
-  const goTo = useCallback((i) => {
+  /* Paso de una card a la siguiente (ancho de card + gap). */
+  const stride = useCallback(() => {
     const track = trackRef.current;
-    const card = track?.children[i];
-    if (!track || !card) return;
-    track.scrollTo({ left: card.offsetLeft - track.offsetLeft - 4, behavior: 'smooth' });
+    const first = track?.children[0];
+    const second = track?.children[1];
+    if (!first) return 0;
+    return second ? second.offsetLeft - first.offsetLeft : first.offsetWidth;
   }, []);
 
-  // marca como activa la card más cercana al borde izquierdo
+  const maxScroll = () => {
+    const track = trackRef.current;
+    return track ? track.scrollWidth - track.clientWidth : 0;
+  };
+
+  const goTo = useCallback((i) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const left = Math.max(0, Math.min(maxScroll(), i * stride()));
+    track.scrollTo({ left, behavior: 'smooth' });
+  }, [stride]);
+
+  /* Cards visibles a la vez: 3 en escritorio (>=900px), 1 en mobile. Cada paso avanza una "página". */
+  const perView = () => (window.matchMedia('(min-width: 900px)').matches ? 3 : 1);
+
+  const step = useCallback((dir) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const s = stride();
+    const target = Math.round(track.scrollLeft / s) + dir * perView();
+    track.scrollTo({ left: Math.max(0, Math.min(maxScroll(), target * s)), behavior: 'smooth' });
+  }, [stride]);
+
+  // card activa según la posición de scroll (la última si llegó al final)
   const onScroll = useCallback(() => {
     const track = trackRef.current;
     if (!track) return;
-    let best = 0;
-    let dist = Infinity;
-    [...track.children].forEach((c, i) => {
-      const d = Math.abs(c.offsetLeft - track.offsetLeft - track.scrollLeft);
-      if (d < dist) {
-        dist = d;
-        best = i;
-      }
-    });
-    setActive(best);
-  }, []);
+    const s = stride() || 1;
+    const atEnd = track.scrollLeft >= maxScroll() - 4;
+    setActive(atEnd ? track.children.length - 1 : Math.min(track.children.length - 1, Math.round(track.scrollLeft / s)));
+  }, [stride]);
 
   useEffect(() => {
     if (PROMOS.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -134,15 +107,43 @@ export default function PromoCarousel() {
       const track = trackRef.current;
       if (!track) return;
       const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
-      goTo(atEnd ? 0 : Math.min(PROMOS.length - 1, active + 1));
+      if (atEnd) goTo(0);
+      else step(1);
     }, AUTOPLAY_MS);
     return () => clearInterval(id);
-  }, [PROMOS.length, active, detail, goTo]);
+  }, [PROMOS.length, detail, goTo, step]);
+
+  // parallax del fondo: la foto se desplaza más lento que el scroll
+  useEffect(() => {
+    const sec = sectionRef.current;
+    if (!sec || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = sec.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      const offset = r.top + r.height / 2 - window.innerHeight / 2; // 0 = sección centrada en pantalla
+      const max = r.height * 0.15; // margen disponible arriba y abajo de la foto
+      sec.style.setProperty('--promos-shift', `${Math.max(-max, Math.min(max, offset * -0.25)).toFixed(1)}px`);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [PROMOS.length]);
 
   if (PROMOS.length === 0) return null;
 
   return (
     <section
+      ref={sectionRef}
       id="promos"
       className="promos-section"
       aria-roledescription="carrusel"
@@ -160,19 +161,19 @@ export default function PromoCarousel() {
         pausedRef.current = false;
       }}
     >
+      <div className="promos-bg" aria-hidden="true" />
       <div className="container">
         <div className="promos-head">
           <div>
-            <span className="eyebrow">{t('Promos')}</span>
-            <h2 className="section-title">{t('Promos para disfrutar más')}</h2>
+            <h2 className="section-title">{t('Promos')}</h2>
           </div>
           {PROMOS.length > 1 && (
             <div className="carousel-controls">
-              <button type="button" className="carousel-btn" aria-label={t('Promo anterior')} onClick={() => goTo(Math.max(0, active - 1))}>
-                ←
+              <button type="button" className="carousel-btn carousel-btn--svg" aria-label={t('Promo anterior')} onClick={() => step(-1)}>
+                <CarouselArrow dir="prev" />
               </button>
-              <button type="button" className="carousel-btn" aria-label={t('Promo siguiente')} onClick={() => goTo(Math.min(PROMOS.length - 1, active + 1))}>
-                →
+              <button type="button" className="carousel-btn carousel-btn--svg" aria-label={t('Promo siguiente')} onClick={() => step(1)}>
+                <CarouselArrow dir="next" />
               </button>
             </div>
           )}
@@ -187,9 +188,12 @@ export default function PromoCarousel() {
 
       {PROMOS.length > 1 && (
         <div className="promos-dots" role="group" aria-label={t('Elegir promo')}>
-          {PROMOS.map((p, i) => (
-            <button key={p.id} type="button" className={i === active ? 'is-active' : ''} aria-label={`${t('Promo')} ${i + 1}`} aria-current={i === active ? 'true' : undefined} onClick={() => goTo(i)} />
-          ))}
+          {Array.from({ length: Math.ceil(PROMOS.length / perView()) }, (_, i) => {
+            const isActive = i === Math.floor(active / perView());
+            return (
+              <button key={i} type="button" className={isActive ? 'is-active' : ''} aria-label={`${t('Promo')} ${i + 1}`} aria-current={isActive ? 'true' : undefined} onClick={() => goTo(i * perView())} />
+            );
+          })}
         </div>
       )}
 

@@ -29,11 +29,7 @@ export default function Footer() {
         <div className="footer-grid">
           <div className="footer-brand">
             <div className="footer-brand-lockup">
-              <img src="/images/logo-circle.svg" alt="Haus of Cookies" className="footer-monogram" loading="lazy" decoding="async" />
-              <div>
-                <p className="footer-brand-name">Haus of Cookies</p>
-                <p className="footer-brand-sub">{t("Cookies artesanales")}</p>
-              </div>
+              <img src="/images/logo-haus.svg" alt="Haus of Cookies" className="footer-monogram" loading="lazy" decoding="async" />
               <CookieChipSvg size={38} className="footer-cookie-svg" />
             </div>
             <p>
@@ -101,6 +97,11 @@ export default function Footer() {
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Haus of Cookies</span>
           <span>{LOCATION.street}, {LOCATION.barrio}, {LOCATION.city}, Argentina</span>
+          {ordered(UI, 'footer.bottom', [{ id: 'agents' }]).map((c) => (
+            <a key={c.id} href={LINKS.llms} target="_blank" rel="noopener" className="footer-llms" type="text/plain" data-ui={`footer.bottom.${c.id}`} data-link="llms">
+              {t('Agents')}
+            </a>
+          ))}
         </div>
       </div>
     </footer>

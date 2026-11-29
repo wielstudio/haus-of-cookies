@@ -48,6 +48,7 @@ export const LINK_DEFS = [
   { key: 'giftCard', label: 'Gift Card', mock: true },
   { key: 'menuPdf', label: 'Menú en PDF (nube)' },
   { key: 'menuWeb', label: 'Menú de bebidas y café' },
+  { key: 'llms', label: 'Agents (archivo llms.txt para IA)' },
   { key: 'mapDirect', label: 'Google Maps (botón "Abrir ubicación")' },
 ];
 
@@ -59,6 +60,7 @@ export const UI_GROUPS = [
   { id: 'identity.channels', label: 'Identidad: íconos de canales', items: [{ id: 'whatsapp', label: 'WhatsApp', link: 'whatsapp' }, { id: 'pedidosya', label: 'PedidosYa', link: 'pedidosYa' }, { id: 'rappi', label: 'Rappi', link: 'rappi' }, { id: 'mercadopago', label: 'Mercado Pago', link: 'mercadoPago' }, { id: 'instagram', label: 'Instagram', link: 'instagram' }, { id: 'tiktok', label: 'TikTok', link: 'tiktok' }] },
   { id: 'location.cards', label: 'Ubicación: botones', items: [{ id: 'whatsapp', label: 'WhatsApp', link: 'whatsapp' }, { id: 'pedidosya', label: 'PedidosYa', link: 'pedidosYa' }, { id: 'rappi', label: 'Rappi', link: 'rappi' }, { id: 'mercadopago', label: 'Mercado Pago', link: 'mercadoPago' }, { id: 'instagram', label: 'Instagram', link: 'instagram' }, { id: 'maps', label: 'Google Maps', link: 'mapDirect' }] },
   { id: 'footer.channels', label: 'Footer: canales y redes', items: [{ id: 'whatsapp', label: 'WhatsApp', link: 'whatsapp' }, { id: 'pedidosya', label: 'PedidosYa', link: 'pedidosYa' }, { id: 'mercadopago', label: 'Mercado Pago', link: 'mercadoPago' }, { id: 'instagram', label: 'Instagram', link: 'instagram' }, { id: 'tiktok', label: 'TikTok', link: 'tiktok' }, { id: 'promos', label: 'Promos' }, { id: 'giftcard', label: 'Gift Card', link: 'giftCard' }, { id: 'pdf', label: 'Menú Precios (PDF)', link: 'menuPdf' }] },
+  { id: 'footer.bottom', label: 'Footer: enlace inferior', items: [{ id: 'agents', label: 'Agents (llms.txt)', link: 'llms' }] },
 ];
 
 /* Ordena y filtra una lista de { id, ... } según lo configurado en el panel (content.ui). */
@@ -77,11 +79,20 @@ export function ordered(ui, group, items) {
 
 /* Foto real de cada promo del carrusel de la home (se puede cambiar desde el panel). */
 export const DEFAULT_PROMO_IMAGES = {
-  'whatsapp-30': '/images/plate-cookies.jpg',
-  'box-navidad': '/images/cookies-bandeja.jpg',
-  'gift-card': '/images/hero/cookie-plato-rosa.jpg',
-  'pedidos-fiestas': '/images/hero/mesa-plato.jpg',
-  'edicion-navidad': '/images/hero/brookie-corte.jpg',
+  'whatsapp-30': '/images/plate-cookies.webp',
+  'box-navidad': '/images/cookies-bandeja.webp',
+  'gift-card': '/images/hero/cookie-plato-rosa.webp',
+  'pedidos-fiestas': '/images/hero/mesa-plato.webp',
+  'edicion-navidad': '/images/hero/brookie-corte.webp',
+};
+
+/* Cucarda de cada promo (texto grande / texto chico). Editable desde el panel. */
+export const DEFAULT_PROMO_SEALS = {
+  'whatsapp-30': { big: '30%', small: 'OFF' },
+  'box-navidad': { big: '15%', small: 'OFF' },
+  'gift-card': { big: 'GIFT', small: 'CARD' },
+  'pedidos-fiestas': { big: '24 y 31', small: 'FIESTAS' },
+  'edicion-navidad': { big: 'NAVIDAD', small: 'EDICIÓN LIMITADA' },
 };
 
 export const DEFAULT_QUICK = ['Precios', 'Horarios', 'Hacer un pedido', 'Dónde están'];
@@ -138,7 +149,8 @@ export function defaultContent() {
       title: p.title,
       description: p.description,
       cta: p.cta,
-      image: DEFAULT_PROMO_IMAGES[p.id] || '/images/cookies-vitrina.jpg',
+      image: DEFAULT_PROMO_IMAGES[p.id] || '/images/cookies-vitrina.webp',
+      seal: { ...(DEFAULT_PROMO_SEALS[p.id] || { big: '', small: '' }) },
       link: p.href || p.to || '',
     })),
     categories: MENU_CATEGORIES.map((c) => ({
@@ -185,7 +197,11 @@ export function normalizeContent(c) {
     layout.splice(at === -1 ? layout.length : at + 1, 0, { id, visible: true });
   });
   out.layout = layout;
-  out.promos = (out.promos || []).map((pr) => (pr.image === undefined ? { ...pr, image: DEFAULT_PROMO_IMAGES[pr.id] || '/images/cookies-vitrina.jpg' } : pr));
+  out.promos = (out.promos || []).map((pr) => {
+    let next = pr.image === undefined ? { ...pr, image: DEFAULT_PROMO_IMAGES[pr.id] || '/images/cookies-vitrina.webp' } : pr;
+    if (next.seal === undefined) next = { ...next, seal: { ...(DEFAULT_PROMO_SEALS[pr.id] || { big: '', small: '' }) } };
+    return next;
+  });
   return out;
 }
 

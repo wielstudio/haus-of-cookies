@@ -39,8 +39,12 @@ export function TourProvider({ children }) {
   tRef.current = t;
   const runRef = useRef(null);
 
+  // Salir del recorrido (botón o Esc): se corta y se vuelve al inicio de la home
   const stop = useCallback(() => {
-    if (runRef.current) runRef.current.cancelled = true;
+    if (runRef.current) {
+      runRef.current.cancelled = true;
+      runRef.current.toHome = true;
+    }
   }, []);
 
   const start = useCallback(
@@ -272,6 +276,10 @@ export function TourProvider({ children }) {
           document.querySelector('.cart-confirm-overlay')?.click();
           closeCart();
           replaceItems(snapshot);
+          if (run.toHome) {
+            navigate('/');
+            window.scrollTo({ top: 0, behavior: 'instant' });
+          }
           setUi((u) => ({ ...u, caption: '', ring: null, flying: false }));
           setRunning(false);
           runRef.current = null;
@@ -306,12 +314,6 @@ export function TourProvider({ children }) {
             <div className="tour-block" />
             {ui.ring && <div key={ui.press} className={`tour-ring ${ui.press ? 'is-press' : ''}`} style={ui.ring} />}
             <div className={`tour-cookie ${ui.flying ? 'is-flying' : ''}`} style={{ transform: `translate(${ui.x - 48}px, ${ui.y - 48}px) scale(${ui.scale})` }} aria-hidden="true">
-              <svg className="tour-wing tour-wing-l" viewBox="0 0 40 40" width="46" height="46">
-                <path d="M38 22C28 6 8 8 2 14c6 0 8 4 6 8 5-2 8 0 8 4 4-1 8 1 7 6 6-2 12-4 15-10z" fill="#fff" stroke="#e7b6c3" strokeWidth="2" strokeLinejoin="round" />
-              </svg>
-              <svg className="tour-wing tour-wing-r" viewBox="0 0 40 40" width="46" height="46">
-                <path d="M38 22C28 6 8 8 2 14c6 0 8 4 6 8 5-2 8 0 8 4 4-1 8 1 7 6 6-2 12-4 15-10z" fill="#fff" stroke="#e7b6c3" strokeWidth="2" strokeLinejoin="round" />
-              </svg>
               <CookieMascot size={96} className="tour-mascot" />
             </div>
             <div className="tour-caption" role="status" aria-live="polite">

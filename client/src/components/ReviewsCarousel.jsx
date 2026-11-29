@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { REVIEW_PLATFORMS, REVIEW_SUMMARY, REVIEWS } from '../data/reviewsData';
 import { PlatformLogo, StarIcon } from './Icons';
 import { useT } from '../i18n/I18nProvider';
+import CarouselArrow from './CarouselArrow';
 import { getExternalLinkProps } from '../utils/appDeepLink';
 
 const LOOP_REVIEWS = [...REVIEWS, ...REVIEWS];
@@ -190,19 +191,19 @@ export default function ReviewsCarousel() {
           <div className="carousel-controls">
             <button
               type="button"
-              className="carousel-btn"
+              className="carousel-btn carousel-btn--svg"
               aria-label={t("Ver reseña anterior")}
               onClick={() => nudgeBy(-1)}
             >
-              ←
+              <CarouselArrow dir="prev" />
             </button>
             <button
               type="button"
-              className="carousel-btn"
+              className="carousel-btn carousel-btn--svg"
               aria-label={t("Ver reseña siguiente")}
               onClick={() => nudgeBy(1)}
             >
-              →
+              <CarouselArrow dir="next" />
             </button>
           </div>
         </div>

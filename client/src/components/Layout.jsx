@@ -1,17 +1,19 @@
-import { Suspense, useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Header from './Header';
 import PromoBanner from './PromoBanner';
 import Footer from './Footer';
-import PromoPopup from './PromoPopup';
-import FloatingActions from './FloatingActions';
-import MenuViewer from './MenuViewer';
 import { MenuViewerProvider, useMenuViewer } from './MenuViewerContext';
-import EditBridge from './EditBridge';
 import { isEditMode, useSiteContent } from '../content/siteContent';
-import { CartProvider } from '../context/CartContext';
-import CartDrawer from './CartDrawer';
+import { CartProvider, useCart } from '../context/CartContext';
 import { TourProvider } from './GuidedTour';
+
+/* Overlays y módulos fuera del primer render: se cargan aparte (code splitting). */
+const PromoPopup = lazy(() => import('./PromoPopup'));
+const FloatingActions = lazy(() => import('./FloatingActions'));
+const MenuViewer = lazy(() => import('./MenuViewer'));
+const CartDrawer = lazy(() => import('./CartDrawer'));
+const EditBridge = lazy(() => import('./EditBridge'));
 
 /* Estructura común a todas las páginas: header, banner, contenido, footer y botones flotantes. */
 export default function Layout() {
@@ -28,8 +30,20 @@ export default function Layout() {
 
 function LayoutInner() {
   const { pathname, hash, key } = useLocation();
-  const { close: closeViewer } = useMenuViewer();
+  const { isOpen: viewerOpen, close: closeViewer } = useMenuViewer();
+  const { isOpen: cartOpen } = useCart();
   const { components } = useSiteContent();
+  const progressRef = useRef(null);
+  const [mountViewer, setMountViewer] = useState(false);
+  const [mountCart, setMountCart] = useState(false);
+
+  useEffect(() => {
+    if (viewerOpen) setMountViewer(true);
+  }, [viewerOpen]);
+
+  useEffect(() => {
+    if (cartOpen) setMountCart(true);
+  }, [cartOpen]);
 
   // al cambiar de página se cierra el visor del menú
   useEffect(() => {
@@ -117,18 +131,33 @@ function LayoutInner() {
     process();
     const main = document.getElementById('main-content');
     const mutations = main ? new MutationObserver(() => requestAnimationFrame(process)) : null;
-    // también si React reinicia las clases de un elemento (se vuelve a observar)
-    mutations?.observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    // solo observa nodos nuevos (lazy sections); evita recorrer el DOM en cada cambio de clase
+    mutations?.observe(main, { childList: true, subtree: true });
 
     let scrollRaf = null;
+    let maxScroll = Math.max(1, root.scrollHeight - window.innerHeight);
+    let lastScrollYVar = -1;
+
+    const measureMaxScroll = () => {
+      maxScroll = Math.max(1, root.scrollHeight - window.innerHeight);
+    };
+
+    const bodyRo = !prefersReduced && 'ResizeObserver' in window ? new ResizeObserver(measureMaxScroll) : null;
+    bodyRo?.observe(document.body);
+
     const updateScrollVars = () => {
       scrollRaf = null;
       if (prefersReduced) return;
       const y = window.scrollY || window.pageYOffset || 0;
-      const maxScroll = Math.max(1, root.scrollHeight - window.innerHeight);
       const progress = Math.min(1, Math.max(0, y / maxScroll));
-      root.style.setProperty('--scroll-y', `${Math.min(y, 900).toFixed(1)}px`);
-      root.style.setProperty('--scroll-progress', progress.toFixed(4));
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${progress.toFixed(4)})`;
+      }
+      const clampedY = Math.min(y, 900);
+      if (clampedY !== lastScrollYVar) {
+        lastScrollYVar = clampedY;
+        root.style.setProperty('--scroll-y', `${clampedY.toFixed(1)}px`);
+      }
     };
 
     const onScroll = () => {
@@ -137,28 +166,34 @@ function LayoutInner() {
       }
     };
 
+    const onResize = () => {
+      measureMaxScroll();
+      onScroll();
+    };
+
     updateScrollVars();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
 
     return () => {
       observer?.disconnect();
       mutations?.disconnect();
+      bodyRo?.disconnect();
       if (scrollRaf !== null) window.cancelAnimationFrame(scrollRaf);
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
     };
   }, [pathname]);
 
   return (
     <>
-      <div className="scroll-progress-bar" aria-hidden="true" />
+      <div ref={progressRef} className="scroll-progress-bar" aria-hidden="true" />
       <a href="#main-content" className="skip-link">
         Saltar al contenido principal
       </a>
 
-      <Header />
       {components.banner && <PromoBanner />}
+      <Header />
 
       <main id="main-content">
         <Suspense fallback={<div className="page-loading" aria-busy="true" />}>
@@ -167,10 +202,12 @@ function LayoutInner() {
       </main>
 
       {components.footer && <Footer />}
-      <MenuViewer />
-      <CartDrawer />
-      {(components.chat || components.whatsapp) && <FloatingActions />}
-      {isEditMode() ? <EditBridge /> : components.popup && <PromoPopup />}
+      <Suspense fallback={null}>
+        {mountViewer && <MenuViewer />}
+        {mountCart && <CartDrawer />}
+        {(components.chat || components.whatsapp) && <FloatingActions />}
+        {isEditMode() ? <EditBridge /> : components.popup && <PromoPopup />}
+      </Suspense>
     </>
   );
 }

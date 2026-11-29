@@ -107,6 +107,7 @@ const en = {
   'Cookies artesanales': 'Artisan cookies',
   'Navegación': 'Navigation',
   'Canales y Redes': 'Channels & Social',
+  'Agents': 'Agents',
   'Menú Precios (PDF)': 'Price Menu (PDF)',
 
   /* ---------- Pedidos ---------- */

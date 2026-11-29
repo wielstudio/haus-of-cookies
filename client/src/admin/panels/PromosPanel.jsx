@@ -7,7 +7,7 @@ import { resolveSrc } from '../../content/siteContent';
 import { GripVertical } from 'lucide-react';
 import { moveInList, useDragReorder } from '../useDragReorder';
 
-const blank = () => ({ id: makeId('promo'), active: true, eyebrow: '', banner: '', title: '', description: '', cta: 'Pedir por WhatsApp', link: '' });
+const blank = () => ({ id: makeId('promo'), active: true, eyebrow: '', banner: '', title: '', description: '', cta: 'Pedir por WhatsApp', link: '', seal: { big: '', small: '' } });
 
 export default function PromosPanel({ content, update }) {
   const [editing, setEditing] = useState(null);
@@ -139,6 +139,8 @@ export default function PromosPanel({ content, update }) {
             <TextField label="Etiqueta superior (pop-up)" value={editing.eyebrow} onChange={(v) => set('eyebrow', v)} max={40} />
             <TextField label="Título del pop-up" value={editing.title} onChange={(v) => set('title', v)} max={80} />
             <TextField label="Descripción" value={editing.description} onChange={(v) => set('description', v)} multiline rows={3} max={300} />
+            <TextField label="Cucarda de la card: texto grande" value={editing.seal?.big || ''} onChange={(v) => set('seal', { ...editing.seal, big: v })} max={9} hint='Ej: "30%", "15%", "NAVIDAD". Vacío = sin cucarda.' />
+            <TextField label="Cucarda de la card: texto chico" value={editing.seal?.small || ''} onChange={(v) => set('seal', { ...editing.seal, small: v })} max={18} hint='Ej: "OFF", "EDICIÓN LIMITADA".' />
             <div className="adm-field">
               <span className="adm-label">Foto de la card (carrusel de promos de la home)</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>

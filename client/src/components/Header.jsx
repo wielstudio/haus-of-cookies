@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useSiteContent } from '../content/siteContent';
 import { useMenuViewer } from './MenuViewerContext';
@@ -24,31 +24,36 @@ export default function Header() {
   const status = useOpenStatus();
   const viewer = useMenuViewer();
   const { pathname } = useLocation();
+  const isHome = pathname === '/';
   // arriba de todo en la home el nav es transparente (sobre la foto); al hacer scroll toma el color de marca
-  const overHero = pathname === '/' && !scrolled && !viewer.isOpen;
+  const overHero = isHome && !scrolled && !viewer.isOpen;
   const { totalCount, openCart } = useCart();
+  const headerRef = useRef(null);
 
   useEffect(() => {
-    // El banner de promos va arriba del nav: el nav empieza justo debajo y sube a medida que se hace scroll.
-    const root = document.documentElement;
-    const place = () => {
-      const bannerH = document.querySelector('.promo-banner')?.offsetHeight || 0;
-      root.style.setProperty('--header-top', `${Math.max(0, bannerH - window.scrollY)}px`);
-    };
     const onScroll = () => {
-      setScrolled(window.scrollY > 48);
-      place();
+      setScrolled(window.scrollY > 32);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', place);
-    const mo = new MutationObserver(place); // el banner aparece, rota o se cierra
-    mo.observe(document.body, { childList: true, subtree: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', place);
-      mo.disconnect();
-      root.style.removeProperty('--header-top');
+    };
+  }, []);
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return undefined;
+    const root = document.documentElement;
+    const syncHeight = () => {
+      root.style.setProperty('--header-h', `${el.offsetHeight}px`);
+    };
+    syncHeight();
+    const ro = new ResizeObserver(syncHeight);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty('--header-h');
     };
   }, []);
 
@@ -69,7 +74,7 @@ export default function Header() {
 
   return (
     <>
-      <header className={`site-header ${scrolled ? 'is-scrolled' : ''} ${overHero ? 'is-over-hero' : ''}`}>
+      <header ref={headerRef} className={`site-header ${isHome ? 'is-home' : ''} ${scrolled ? 'is-scrolled' : ''} ${overHero ? 'is-over-hero' : ''}`}>
         <div className="container header-inner">
           <Link to="/" className="header-logo" onClick={() => { viewer.close(); setMenuOpen(false); }} aria-label={t("Haus of Cookies - Inicio")}>
             <span className="header-logo-svg" dangerouslySetInnerHTML={{ __html: NAV_LOGO }} />

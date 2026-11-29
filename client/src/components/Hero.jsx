@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { HERO_INTERVAL_MS } from '../data/hausData';
 import { useSiteContent, ordered } from '../content/siteContent';
@@ -11,7 +11,6 @@ export default function Hero() {
   const { LINKS, UI } = useSiteContent();
   const t = useT();
   const { HERO_IMAGES } = useSiteContent();
-  const bgRef = useRef(null);
   const [active, setActive] = useState(0);
   const [reached, setReached] = useState(0); // foto más lejana mostrada hasta ahora
 
@@ -34,24 +33,9 @@ export default function Hero() {
     return () => window.removeEventListener('scroll', onScrollCue);
   }, []);
 
-  useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isDesktop = window.matchMedia('(min-width: 900px)').matches;
-    if (prefersReduced || !isDesktop) return;
-
-    const onScroll = () => {
-      if (!bgRef.current) return;
-      const offset = Math.min(window.scrollY * 0.2, 96);
-      bgRef.current.style.transform = `translate3d(0, ${offset}px, 0)`;
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
   return (
     <section id="inicio" className="hero">
-      <div className="hero-bg" ref={bgRef} aria-hidden="true">
+      <div className="hero-bg" aria-hidden="true">
         {HERO_IMAGES.slice(0, Math.min(HERO_IMAGES.length, reached + 2)).map((src, i) => (
           <img
             key={src}
