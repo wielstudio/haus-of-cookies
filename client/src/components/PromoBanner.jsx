@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSiteContent } from '../content/siteContent';
 import PromoModal from './PromoModal';
 import XmasIcon from './XmasIcon';
@@ -19,6 +19,7 @@ export default function PromoBanner() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [detail, setDetail] = useState(null); // promo abierta en el pop-up
+  const barRef = useRef(null);
 
   useEffect(() => {
     if (!open || paused || detail || PROMOS.length < 2) return undefined;
@@ -27,7 +28,24 @@ export default function PromoBanner() {
   }, [open, paused, detail]);
 
   const promo = PROMOS[index % Math.max(PROMOS.length, 1)];
-  if (!open || !promo) return null;
+  const visible = open && !!promo;
+
+  // expone el alto del banner (--banner-h) para que el hero descuente ese espacio y quepa en la primera pantalla
+  useEffect(() => {
+    const el = barRef.current;
+    const root = document.documentElement;
+    if (!visible || !el) return undefined;
+    const sync = () => root.style.setProperty('--banner-h', `${el.offsetHeight}px`);
+    sync();
+    const ro = new ResizeObserver(sync);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty('--banner-h');
+    };
+  }, [visible]);
+
+  if (!visible) return null;
 
   const close = () => {
     sessionStorage.setItem('hoc-banner-closed', '1');
@@ -38,6 +56,7 @@ export default function PromoBanner() {
   return (
     <>
       <div
+        ref={barRef}
         className="promo-banner"
         role="region"
         aria-label={t("Promoción navideña")}
