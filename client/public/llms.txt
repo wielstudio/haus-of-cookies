@@ -34,33 +34,33 @@ Precios en pesos argentinos (ARS), actualizados a noviembre de 2026; pueden camb
 
 ## Menú y precios
 
-### Cookies Clásicas — $5500
+### Cookies Clásicas - $5500
 Choco Chips (vainilla con trozos de chocolate con leche, 120/125gr), Red Velvet (con trozos de chocolate blanco), Cinnamon Roll (canela con frosting de queso crema), Chocolate (chocolate con trozos de chocolate con leche), Classic Oreo (trozos de Oreo, chocolate con leche y blanco), Lemon Pie (vainilla con centro de pie de lima y merenguitos).
 
-### Clásicas Especiales — $6500
+### Clásicas Especiales - $6500
 Classic Pistacho (vainilla con pistacho y chocolate blanco), Choco Tiramisú (chocolate con centro de crema de café), Classic Kinder (vainilla y avellanas con chocolate con leche y blanco).
 
-### Cookies Rellenas — $7500
+### Cookies Rellenas - $7500
 Nutella, Red Velvet Nutella (140/145gr), Red Velvet Rellena (frosting de queso crema), Chocotorta (crema chocotorta), Oreo Rellena (crema de Oreo), Choco Volcán (crema de chocolate semiamargo), Dulce De Leche.
 
-### Cookies Deluxe — $8500
+### Cookies Deluxe - $8500
 Ferrero Duo (rellena de Ferrero Rocher y Nutella), Pistacho Rellena (crema de pistacho), Kinder Rellena (crema de avellanas), Choco Dubai (crema de pistacho y kadaif crocante, 140/145gr).
 
-### Brookie — $7000
+### Brookie - $7000
 Brownie artesanal marmolado con trozos de galleta choco chips (150gr).
 
 ### Combos (Promo Box)
-- Combo Clásico: 6 cookies clásicas a elección (una sola especial) — $32300
-- Combo Relleno: 6 cookies rellenas a elección — $42700
-- Combo Deluxe: 4 cookies deluxe a elección — $32300
-- Combo Mix: 3 clásicas + 3 rellenas a elección (sin clásicas especiales) — $37000
+- Combo Clásico: 6 cookies clásicas a elección (una sola especial) - $32300
+- Combo Relleno: 6 cookies rellenas a elección - $42700
+- Combo Deluxe: 4 cookies deluxe a elección - $32300
+- Combo Mix: 3 clásicas + 3 rellenas a elección (sin clásicas especiales) - $37000
 
 ### Café + Cookie (Promo Merienda)
 Café a elección (Espresso, Americano, Cortado, Cappuccino o Café con Leche) más:
-- Cookie Clásica — $8500
-- Clásica Especial — $9500
-- Cookie Rellena — $10500
-- Cookie Deluxe — $11500
+- Cookie Clásica - $8500
+- Clásica Especial - $9500
+- Cookie Rellena - $10500
+- Cookie Deluxe - $11500
 
 ### Cafetería
 Espresso $3000 · Americano $3000 · Cortado $4000 · Café con Leche $4000 · Cappuccino $4000 · Mocaccino $4500 · Latte $5000 · Latte Vainilla / Caramelo / Pistacho / Avellana $6000

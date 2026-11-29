@@ -38,7 +38,7 @@ export default function AdminApp() {
   const [session, setSession] = useState(() => store.getSession());
 
   useEffect(() => {
-    document.title = 'Panel — Haus of Cookies';
+    document.title = 'Panel - Haus of Cookies';
     const meta = document.createElement('meta');
     meta.name = 'robots';
     meta.content = 'noindex, nofollow';

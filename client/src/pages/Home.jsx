@@ -32,7 +32,7 @@ export default function Home() {
   const { layout } = useSiteContent();
 
   useEffect(() => {
-    document.title = t('Haus of Cookies — Cookies artesanales en Buenos Aires');
+    document.title = t('Haus of Cookies - Cookies artesanales en Buenos Aires');
   }, [t]);
 
   return (

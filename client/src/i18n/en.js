@@ -46,7 +46,7 @@ const en = {
   'Agregar uno más de {name}': 'Add one more {name}',
   'Cafetería': 'Coffee',
   'Bebidas': 'Drinks',
-  'Haus of Cookies — Cookies artesanales en Buenos Aires': 'Haus of Cookies — Artisan cookies in Buenos Aires',
+  'Haus of Cookies - Cookies artesanales en Buenos Aires': 'Haus of Cookies - Artisan cookies in Buenos Aires',
   'Promos': 'Promos',
   'Recalentá': 'Reheat',
   'Preguntas Frecuentes': 'FAQ',
@@ -65,8 +65,8 @@ const en = {
   'Full Menu (V2)': 'Full Menu (V2)',
   'Menú V3 (réplica)': 'Menu V3 (replica)',
   'Menú Haus of Cookies': 'Haus of Cookies Menu',
-  'Full Menu — Haus of Cookies': 'Full Menu — Haus of Cookies',
-  'Menú V3 — réplica exacta': 'Menu V3 — exact replica',
+  'Full Menu - Haus of Cookies': 'Full Menu - Haus of Cookies',
+  'Menú V3 - réplica exacta': 'Menu V3 - exact replica',
 
   /* ---------- Estado abierto / cerrado ---------- */
   'Abierto ahora': 'Open now',
@@ -176,7 +176,7 @@ const en = {
   'Ver QR': 'View QR',
   '{n} opciones': '{n} options',
   'desde': 'from',
-  'Menú y precios — Haus of Cookies': 'Menu & prices — Haus of Cookies',
+  'Menú y precios - Haus of Cookies': 'Menu & prices - Haus of Cookies',
   'Nuestras Cookies y Carta': 'Our Cookies & Menu',
   'Menú V3': 'Menu V3',
   'Filtrar categorías del menú': 'Filter menu categories',
@@ -189,8 +189,8 @@ const en = {
   'Pedir por WhatsApp →': 'Order via WhatsApp →',
   'Cartas completas en PDF y PedidosYa': 'Full menus in PDF and PedidosYa',
   'Descargá la lista completa o hacé tu pedido por tu canal favorito.': 'Download the full list or place your order through your favorite channel.',
-  'Full Menu — Haus of Cookies (Nuevo diseño).pdf': 'Full Menu — Haus of Cookies (New design).pdf',
-  'Menú V3 — réplica exacta del original.pdf': 'Menu V3 — exact replica of the original.pdf',
+  'Full Menu - Haus of Cookies (Nuevo diseño).pdf': 'Full Menu - Haus of Cookies (New design).pdf',
+  'Menú V3 - réplica exacta del original.pdf': 'Menu V3 - exact replica of the original.pdf',
   'Menú Haus Of Cookies Noviembre 2026 precios.pdf': 'Haus Of Cookies Menu November 2026 prices.pdf',
   'Menú Bebidas y Café Noviembre.pdf': 'Drinks & Coffee Menu November.pdf',
   'Pedir en PedidosYa': 'Order on PedidosYa',
@@ -264,7 +264,7 @@ const en = {
   'Mapa de ubicación de Haus of Cookies': 'Haus of Cookies location map',
 
   /* ---------- Recalentá ---------- */
-  'Cómo recalentar tus cookies — Haus of Cookies': 'How to reheat your cookies — Haus of Cookies',
+  'Cómo recalentar tus cookies - Haus of Cookies': 'How to reheat your cookies - Haus of Cookies',
   '¿Cómo puedo recalentar mis cookies?': 'How can I reheat my cookies?',
   'Ver menú y precios': 'See menu & prices',
   '¿Recién llegada o de Heladera?': 'Just arrived or from the fridge?',

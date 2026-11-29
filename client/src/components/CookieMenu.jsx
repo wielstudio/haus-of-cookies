@@ -183,8 +183,8 @@ export default function CookieMenu() {
           </div>
 
           <div className="menu-docs-links">
-            <PdfButton className="doc-link" label="Full Menu — Haus of Cookies (Nuevo diseño).pdf" docId="full" />
-            <PdfButton className="doc-link" label="Menú V3 — réplica exacta del original.pdf" docId="v3" />
+            <PdfButton className="doc-link" label="Full Menu - Haus of Cookies (Nuevo diseño).pdf" docId="full" />
+            <PdfButton className="doc-link" label="Menú V3 - réplica exacta del original.pdf" docId="v3" />
             <PdfButton className="doc-link" label="Menú Haus Of Cookies Noviembre 2026 precios.pdf" />
             <a
               href={LINKS.menuWeb}
@@ -267,7 +267,7 @@ function MenuCategoryBlock({ cat, whatsappUrl, onSelect, t }) {
                 onSelect(activeItem);
               }
             }}
-            aria-label={activeItem ? `${t(activeItem.name)} — ${activeItem.price}` : undefined}
+            aria-label={activeItem ? `${t(activeItem.name)} - ${activeItem.price}` : undefined}
           >
             <img
               key={previewSrc}

@@ -101,7 +101,7 @@ export const MENU_DOCS = [
   {
     id: 'full',
     navLabel: 'Full Menu (V2)',
-    title: 'Full Menu — Haus of Cookies',
+    title: 'Full Menu - Haus of Cookies',
     pdfUrl: FULL_MENU_PDF,
     downloadName: 'Full-Menu-Haus-of-Cookies.pdf',
     pages: FULL_MENU_PAGES,
@@ -111,7 +111,7 @@ export const MENU_DOCS = [
   {
     id: 'v3',
     navLabel: 'Menú V3 (réplica)',
-    title: 'Menú V3 — réplica exacta',
+    title: 'Menú V3 - réplica exacta',
     pdfUrl: V3_MENU_PDF,
     downloadName: 'Menu-V3-Haus-of-Cookies.pdf',
     pages: V3_MENU_PAGES,
