@@ -4,6 +4,9 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
 import { I18nProvider } from './i18n/I18nProvider';
 import './styles/index.css';
+import { initAnalytics } from './utils/analytics';
+
+initAnalytics();
 
 /* Tras un deploy, una pestaña abierta (o HTML en caché) puede pedir un chunk con hash viejo que ya no existe.
    En ese caso se recarga una sola vez para tomar la versión nueva. */
