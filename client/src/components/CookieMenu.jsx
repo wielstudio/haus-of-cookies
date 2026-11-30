@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, Fragment } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import { useSiteContent } from '../content/siteContent';
 import { CrumbsSvg, FrostingSwirlSvg } from './BrandDecor';
 import { CoffeeIcon, CookieIcon, PromosIcon } from './Icons';
@@ -17,6 +17,8 @@ export default function CookieMenu() {
   const t = useT();
   const { MENU_CATEGORIES } = useSiteContent();
   const [searchParams] = useSearchParams();
+  const location = useLocation();
+  const firstVisit = useRef(true);
   const [activeCat, setActiveCat] = useState(MENU_CATEGORIES[0]?.id);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [sort, setSort] = useState('default'); // default | asc (menor a mayor) | desc (mayor a menor)
@@ -32,13 +34,37 @@ export default function CookieMenu() {
     return headerBottom + (navIsTopBar ? nav.offsetHeight : 0) + 14;
   };
 
+  const settleTimers = useRef([]);
+
   const scrollToCat = useCallback((id, behavior = 'smooth') => {
     const el = document.getElementById(`cat-block-${id}`);
     if (!el) return;
     setActiveCat(id);
-    lockSpyUntil.current = Date.now() + (behavior === 'smooth' ? 900 : 0);
-    const y = el.getBoundingClientRect().top + window.scrollY - stickyOffset();
-    window.scrollTo({ top: y, behavior });
+    settleTimers.current.forEach(window.clearTimeout);
+    const targetY = () => el.getBoundingClientRect().top + window.scrollY - stickyOffset();
+    window.scrollTo({ top: targetY(), behavior });
+
+    // Las fotos de arriba terminan de cargar y empujan el contenido: corregir hasta que se asiente,
+    // salvo que el usuario empiece a scrollear por su cuenta.
+    let userMoved = false;
+    const stop = () => { userMoved = true; };
+    window.addEventListener('wheel', stop, { once: true, passive: true });
+    window.addEventListener('touchstart', stop, { once: true, passive: true });
+    const checks = [700, 1200, 1800, 2600];
+    lockSpyUntil.current = Date.now() + checks[checks.length - 1] + 100;
+    settleTimers.current = checks.map((ms, i) =>
+      window.setTimeout(() => {
+        if (!userMoved) {
+          const y = targetY();
+          if (Math.abs(window.scrollY - y) > 6) window.scrollTo({ top: y, behavior: 'auto' });
+        }
+        if (i === checks.length - 1) {
+          lockSpyUntil.current = 0;
+          window.removeEventListener('wheel', stop);
+          window.removeEventListener('touchstart', stop);
+        }
+      }, ms)
+    );
   }, []);
 
   const selectCat = (id) => {
@@ -54,14 +80,17 @@ export default function CookieMenu() {
     const param = searchParams.get('cat');
     const target =
       param === 'promos' ? MENU_CATEGORIES.find((c) => c.isPromo)?.id : param;
+    const behavior = firstVisit.current ? 'auto' : 'smooth';
+    firstVisit.current = false;
     if (target && MENU_CATEGORIES.some((c) => c.id === target)) {
-      const id = window.setTimeout(() => scrollToCat(target, 'auto'), 120);
+      // Espera a que el Layout haga su scroll arriba al navegar
+      const id = window.setTimeout(() => scrollToCat(target, behavior), 120);
       return () => window.clearTimeout(id);
     }
     return undefined;
-    // Solo al entrar a la página
+    // Cada navegación (también desde el nav estando ya en /menu)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [location.key]);
 
   // Marca la categoría visible mientras se scrollea
   useEffect(() => {
