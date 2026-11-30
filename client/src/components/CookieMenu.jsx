@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, Fragment } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, Fragment } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useSiteContent } from '../content/siteContent';
 import { CrumbsSvg, FrostingSwirlSvg } from './BrandDecor';
@@ -16,39 +16,84 @@ export default function CookieMenu() {
   const { LINKS } = useSiteContent();
   const t = useT();
   const { MENU_CATEGORIES } = useSiteContent();
-  const VALID_TABS = new Set(['all', 'promos', ...MENU_CATEGORIES.map((c) => c.id)]);
-  const [searchParams, setSearchParams] = useSearchParams();
-  const initialCat = searchParams.get('cat');
-  const [activeTab, setActiveTab] = useState(
-    initialCat && VALID_TABS.has(initialCat) ? initialCat : 'all'
-  );
+  const [searchParams] = useSearchParams();
+  const [activeCat, setActiveCat] = useState(MENU_CATEGORIES[0]?.id);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [sort, setSort] = useState('default'); // default | asc (menor a mayor) | desc (mayor a menor)
+  const catNavRef = useRef(null);
+  const lockSpyUntil = useRef(0);
 
-  useEffect(() => {
-    const paramCat = searchParams.get('cat');
-    if (paramCat && VALID_TABS.has(paramCat)) {
-      setActiveTab(paramCat);
-    } else if (!paramCat) {
-      setActiveTab('all');
-    }
-  }, [searchParams]);
-
-  const selectTab = (tab) => {
-    setActiveTab(tab);
-    if (tab === 'all') {
-      setSearchParams({}, { replace: true });
-    } else {
-      setSearchParams({ cat: tab }, { replace: true });
-    }
+  // Alto de lo que queda fijo arriba (nav del sitio + riel de categorías en mobile)
+  const stickyOffset = () => {
+    const header = document.querySelector('.site-header');
+    const headerBottom = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+    const nav = catNavRef.current;
+    const navIsTopBar = nav && window.matchMedia('(max-width: 1023px)').matches;
+    return headerBottom + (navIsTopBar ? nav.offsetHeight : 0) + 14;
   };
 
-  const visibleCategories =
-    activeTab === 'all'
-      ? MENU_CATEGORIES
-      : activeTab === 'promos'
-        ? MENU_CATEGORIES.filter((cat) => cat.isPromo)
-        : MENU_CATEGORIES.filter((cat) => cat.id === activeTab);
+  const scrollToCat = useCallback((id, behavior = 'smooth') => {
+    const el = document.getElementById(`cat-block-${id}`);
+    if (!el) return;
+    setActiveCat(id);
+    lockSpyUntil.current = Date.now() + (behavior === 'smooth' ? 900 : 0);
+    const y = el.getBoundingClientRect().top + window.scrollY - stickyOffset();
+    window.scrollTo({ top: y, behavior });
+  }, []);
+
+  const selectCat = (id) => {
+    scrollToCat(id);
+    // Actualiza ?cat= sin navegar (el router haría scroll arriba de todo)
+    const url = new URL(window.location.href);
+    url.searchParams.set('cat', id);
+    window.history.replaceState(window.history.state, '', url);
+  };
+
+  // Deep link: /menu?cat=rellenas (y ?cat=promos) baja directo a esa categoría
+  useEffect(() => {
+    const param = searchParams.get('cat');
+    const target =
+      param === 'promos' ? MENU_CATEGORIES.find((c) => c.isPromo)?.id : param;
+    if (target && MENU_CATEGORIES.some((c) => c.id === target)) {
+      const id = window.setTimeout(() => scrollToCat(target, 'auto'), 120);
+      return () => window.clearTimeout(id);
+    }
+    return undefined;
+    // Solo al entrar a la página
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Marca la categoría visible mientras se scrollea
+  useEffect(() => {
+    const onScroll = () => {
+      if (Date.now() < lockSpyUntil.current) return;
+      const line = stickyOffset() + 40;
+      let current = MENU_CATEGORIES[0]?.id;
+      for (const cat of MENU_CATEGORIES) {
+        const el = document.getElementById(`cat-block-${cat.id}`);
+        if (el && el.getBoundingClientRect().top <= line) current = cat.id;
+      }
+      setActiveCat(current);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [MENU_CATEGORIES]);
+
+  // En el riel horizontal, mantener visible el botón activo
+  useEffect(() => {
+    const nav = catNavRef.current;
+    const btn = nav?.querySelector(`[data-cat="${activeCat}"]`);
+    if (!nav || !btn || !window.matchMedia('(max-width: 1023px)').matches) return;
+    const list = btn.parentElement;
+    list.scrollTo({ left: btn.offsetLeft - list.clientWidth / 2 + btn.offsetWidth / 2, behavior: 'smooth' });
+  }, [activeCat]);
+
+  const visibleCategories = MENU_CATEGORIES;
 
   // Orden por precio: dentro de cada categoría (y de cada subtítulo, como Cafetería / Bebidas)
   const priceOf = (item) => Number(String(item.price).replace(/\D/g, '')) || 0;
@@ -89,39 +134,7 @@ export default function CookieMenu() {
           </div>
         </div>
 
-        <div className="menu-toolbar reveal reveal-up">
-          <div className="menu-filters" role="group" aria-label={t("Filtrar categorías del menú")}>
-            <button
-              type="button"
-              className="filter-btn"
-              aria-pressed={activeTab === 'all'}
-              onClick={() => selectTab('all')}
-            >
-              {t("Todo el Menú")}
-            </button>
-            <button
-              type="button"
-              className="filter-btn filter-btn--promo"
-              aria-pressed={activeTab === 'promos'}
-              onClick={() => selectTab('promos')}
-            >
-              <PromosIcon size={15} />
-              Promos
-            </button>
-            {MENU_CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                className="filter-btn"
-                aria-pressed={activeTab === cat.id}
-                onClick={() => selectTab(cat.id)}
-              >
-                {cat.id === 'cafes-bebidas' ? <CoffeeIcon size={15} /> : <CookieIcon size={15} />}
-                {t(cat.title)}
-              </button>
-            ))}
-          </div>
-
+        <div className="menu-toolbar menu-toolbar--sort reveal reveal-up">
           <div className="menu-sort" role="group" aria-label={t('Ordenar por precio')}>
             <span className="menu-sort-label">{t('Precio:')}</span>
             <div className="menu-sort-track">
@@ -161,16 +174,47 @@ export default function CookieMenu() {
           </a>
         </div>
 
-        <div className="menu-categories-stack">
-          {sortedCategories.map((cat) => (
-            <MenuCategoryBlock
-              key={cat.id}
-              cat={cat}
-              whatsappUrl={LINKS.whatsapp}
-              onSelect={(item) => setSelectedProduct({ item, category: cat })}
-              t={t}
-            />
-          ))}
+        <div className="menu-layout">
+          <nav ref={catNavRef} className="menu-catnav reveal reveal-up" aria-label={t('Categorías del menú')}>
+            <span className="menu-catnav-title">{t('Categorías')}</span>
+            <ul className="menu-catnav-list">
+              {MENU_CATEGORIES.map((cat) => (
+                <li key={cat.id}>
+                  <button
+                    type="button"
+                    data-cat={cat.id}
+                    className={`menu-catnav-btn ${cat.isPromo ? 'is-promo' : ''}`}
+                    aria-current={activeCat === cat.id ? 'true' : undefined}
+                    onClick={() => selectCat(cat.id)}
+                  >
+                    <span className="menu-catnav-icon" aria-hidden="true">
+                      {cat.isPromo ? (
+                        <PromosIcon size={16} />
+                      ) : cat.id === 'cafes-bebidas' ? (
+                        <CoffeeIcon size={16} />
+                      ) : (
+                        <CookieIcon size={16} />
+                      )}
+                    </span>
+                    <span className="menu-catnav-label">{t(cat.title)}</span>
+                    <span className="menu-catnav-count">{cat.items.length}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="menu-categories-stack">
+            {sortedCategories.map((cat) => (
+              <MenuCategoryBlock
+                key={cat.id}
+                cat={cat}
+                whatsappUrl={LINKS.whatsapp}
+                onSelect={(item) => setSelectedProduct({ item, category: cat })}
+                t={t}
+              />
+            ))}
+          </div>
         </div>
 
         <div id="menu" className="menu-docs-bar reveal reveal-up">
@@ -235,7 +279,11 @@ function MenuCategoryBlock({ cat, whatsappUrl, onSelect, t }) {
   const previewAlt = activeItem ? t(activeItem.name) : t(cat.imageAlt);
 
   return (
-    <section className="menu-category-block" aria-labelledby={`cat-${cat.id}`}>
+    <section
+      id={`cat-block-${cat.id}`}
+      className="menu-category-block"
+      aria-labelledby={`cat-${cat.id}`}
+    >
       <div className="menu-category-head">
         <div>
           <h3 id={`cat-${cat.id}`} className="menu-category-title">
